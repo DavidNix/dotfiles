@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Transcribe a bounded number of Kindle screens starting at page 1 on macOS."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+APP = Path("/Applications/CuaDriver.app/Contents/MacOS/cua-driver")
+SESSION = f"book-ocr-{os.getpid()}"
+VISION = """
+ObjC.import('Vision')
+ObjC.import('ImageIO')
+ObjC.import('CoreGraphics')
+function run(args) {
+    const source = $.CGImageSourceCreateWithURL($.NSURL.fileURLWithPath(args[0]), null)
+    const img = $.CGImageSourceCreateImageAtIndex(source, 0, null)
+    const w = Number($.CGImageGetWidth(img)), h = Number($.CGImageGetHeight(img))
+    function read(x, width) {
+        const crop = $.CGImageCreateWithImageInRect(img,
+            $.CGRectMake(x, Math.floor(h*.055), width, Math.floor(h*.905)))
+        const handler = $.VNImageRequestHandler.alloc.initWithCGImageOptions(crop, $.NSDictionary.dictionary)
+        const req = $.VNRecognizeTextRequest.alloc.init
+        if (!handler.performRequestsError($.NSArray.arrayWithObject(req), Ref())) throw Error('Vision OCR failed')
+        const lines = []
+        for (let i=0; i<req.results.count; i++) {
+            const obs=req.results.objectAtIndex(i), b=obs.boundingBox
+            lines.push({text:ObjC.unwrap(obs.topCandidates(1).firstObject.string),
+                x:b.origin.x, y:b.origin.y+b.size.height/2, w:b.size.width, h:b.size.height})
+        }
+        return lines
+    }
+    const all=read(0,w)
+    const columns=all.some(l=>l.x<.25 && l.x+l.w>.65) ||
+        all.filter(l=>l.x<.4 && l.x+l.w<=.505).length<4 ||
+        all.filter(l=>l.x>=.495).length<4 ? [all] : [read(0,Math.floor(w/2)),read(Math.floor(w/2),w-Math.floor(w/2))]
+    return JSON.stringify(columns)
+}
+"""
+
+
+def run(args, **kwargs):
+    result = subprocess.run(args, capture_output=True, text=True, timeout=45, **kwargs)
+    if result.returncode:
+        raise RuntimeError((result.stderr or result.stdout or f"{args[0]} failed").strip()[:600])
+    return result.stdout
+
+
+def dependencies():
+    if sys.platform != "darwin":
+        raise RuntimeError("macOS is required for Kindle and Apple Vision.")
+    cli = shutil.which("cua-driver") or str(APP)
+    if not os.access(cli, os.X_OK):
+        raise RuntimeError("Install Cua Driver using https://cua.ai/docs/cua-driver/quickstart")
+    if not Path("/Applications/Amazon Kindle.app").exists() and not Path("/Applications/Kindle.app").exists():
+        raise RuntimeError("Install Amazon Kindle in /Applications and open a book.")
+    run(["/usr/bin/osascript", "-l", "JavaScript", "-e", "ObjC.import('Vision'); ObjC.import('ImageIO')"])
+    status = run([cli, "permissions", "status"])
+    if status.count("✅ on") < 2:
+        raise RuntimeError(f"Enable Accessibility and Screen Recording with:\n  {cli} permissions grant")
+    return cli
+
+
+class Reader:
+    def __init__(self, cli, image):
+        self.cli = cli
+        self.image = image
+        self.window = {}
+        windows = self.call("list_windows", app="com.amazon.Lassen", on_screen_only=True)["windows"]
+        if len(windows) != 1:
+            raise RuntimeError("Open one visible Kindle reading window.")
+        self.window = {k: windows[0][k] for k in ("pid", "window_id")}
+
+    def call(self, name, *, photo=False, **params):
+        cmd = [self.cli, "call", name, json.dumps(dict(self.window, session=SESSION, **params))]
+        if photo:
+            self.image.unlink(missing_ok=True)
+            cmd += ["--screenshot-out-file", str(self.image)]
+        return json.loads(run(cmd))
+
+    def state(self, photo=False):
+        return self.call("get_window_state", photo=photo, include_screenshot=photo, tree_format="elements", max_image_dimension=0)
+
+    def wait(self, predicate):
+        for _ in range(16):
+            result = predicate(self.state()["elements"])
+            if result:
+                return result
+            time.sleep(0.2)
+        raise RuntimeError("Kindle did not reach the expected view. Check its reading window.")
+
+    def button(self, label):
+        item = self.wait(lambda rows: next((r for r in rows if r.get("label") == label), None))
+        self.call("click", element_token=item["element_token"])
+
+    def center(self):
+        s = self.state(photo=True)
+        self.call("click", capture_id=s["capture_id"], x=s["screenshot_width"] // 2, y=s["screenshot_height"] // 2)
+        time.sleep(0.45)
+
+    def toolbar(self):
+        rows = self.state()["elements"]
+        if not any(r.get("label") == "More options" for r in rows):
+            if not reader_id(rows):
+                raise RuntimeError("Open the book in Kindle's normal reading view.")
+            self.center()
+        return self.wait(lambda rs: rs if any(r.get("label") == "More options" for r in rs) else None)
+
+    def position(self):
+        rows = self.toolbar()
+        position = next((m.groups() for r in rows if (m := re.match(r"(Page|Location) ([0-9,]+) of ", r.get("label") or ""))), None)
+        self.center()
+        if not position:
+            raise RuntimeError("Could not verify the Kindle reading position.")
+        return position[0], int(position[1].replace(",", ""))
+
+    def beginning(self):
+        self.goto(1)
+        # Some Kindle editions resolve a request for page 1 to page 2, after unnumbered front matter.
+        for _ in range(12):
+            if self.position()[1] == 1:
+                return
+            self.turn("left")
+        raise RuntimeError("Could not confirm page 1 or location 1. No screens exported.")
+
+    def turn(self, key):
+        self.call("press_key", key=key, delivery_mode="background")
+        time.sleep(0.45)
+
+    def restore(self, start, original):
+        if reader_id(self.state()["elements"]) == original and original != "Image":
+            return
+        kind, number = start
+        if kind == "Location":
+            self.beginning()
+        else:
+            self.goto(number)
+        for _ in range(12):
+            current = reader_id(self.state()["elements"])
+            if current == original and (original != "Image" or self.position() == start):
+                return
+            here, n = self.position()
+            if here == kind and n > number:
+                self.turn("left")
+            else:
+                self.turn("right")
+        raise RuntimeError("Export stopped; could not restore the exact starting position.")
+
+    def goto(self, page):
+        self.toolbar()
+        self.button("More options")
+        self.button("Go to Page")
+        field = self.wait(lambda rs: next((r for r in rs if r["role"] == "AXTextField"), None))
+        self.call("type_text", element_token=field["element_token"], text=str(page))
+        self.wait(lambda rs: any(r["role"] == "AXTextField" and r.get("value") == str(page) for r in rs))
+        self.call("press_key", key="return", delivery_mode="foreground")
+        rows = self.wait(lambda rs: rs if reader_id(rs) and not any(r["role"] == "AXTextField" for r in rs) else None)
+        if any(r.get("label") == "More options" for r in rows):
+            if any(r.get("label") == "Close Bird's Eye View" for r in rows):
+                raise RuntimeError("Exit Kindle's thumbnail grid and retry in the normal reader.")
+            self.center()
+        self.wait(lambda rs: reader_id(rs) if not any(r.get("label") == "More options" for r in rs) else None)
+
+
+def reader_id(rows):
+    values = [r.get("value") or r.get("label") for r in rows if r["role"] == "AXGenericElement"]
+    return max((v for v in values if isinstance(v, str) and v != "ActiveBreadcrumb"), key=len, default="")
+
+
+def paragraphs(columns):
+    output = []
+    for column in columns:
+        lines = []
+        for box in sorted(column, key=lambda b: -b["y"]):
+            if not lines or abs(lines[-1][0]["y"] - box["y"]) > min(box["h"] * 0.45, 0.007):
+                lines.append([])
+            lines[-1].append(box)
+        previous = None
+        for line in lines:
+            box = line[0]
+            text = " ".join(b["text"] for b in sorted(line, key=lambda b: b["x"]))
+            if previous is None or previous["y"] - box["y"] > max(previous["h"], box["h"]) * 1.8:
+                output.append(text)
+            elif output[-1].endswith("-") and text[:1].islower():
+                output[-1] = output[-1][:-1] + text
+            else:
+                output[-1] += " " + text
+            previous = box
+    return "\n\n".join(output)
+
+
+def export(cli, count, dest):
+    # Exclusive creation keeps an earlier export safe. Flush each completed screen.
+    with tempfile.TemporaryDirectory() as tmp, dest.open("x", encoding="utf-8") as out:
+        saved = 0
+        try:
+            reader = Reader(cli, Path(tmp) / "window.png")
+            original = reader_id(reader.state()["elements"])
+            start = reader.position()
+            try:
+                reader.beginning()
+                previous = None
+                for n in range(1, count + 1):
+                    if previous is not None:
+                        reader.turn("right")
+                    state = reader.state(photo=True)
+                    key = reader_id(state["elements"])
+                    if not key or not reader.image.is_file():
+                        raise RuntimeError("Kindle did not return a reading screen with an image.")
+                    body = paragraphs(json.loads(run(["/usr/bin/osascript", "-l", "JavaScript", "-", str(reader.image)], input=VISION)))
+                    if not body:
+                        raise RuntimeError(f"No OCR text on screen {n}.")
+                    signature = hashlib.sha256(re.sub(r"\s+", "", body).encode()).digest()
+                    if previous and (signature == previous[1] or (key != "Image" and key == previous[0])):
+                        raise RuntimeError("Kindle did not advance. Stopped before appending the same screen twice.")
+                    previous = (key, signature)
+                    out.write(("# Kindle OCR\n\n" if n == 1 else "\n") + f"## Screen {n}\n\n{body}\n")
+                    out.flush()
+                    saved = n
+                    print(f"Screen {n}/{count}", file=sys.stderr)
+            finally:
+                reader.restore(start, original)
+        finally:
+            if not saved:
+                dest.unlink()
+            else:
+                print(f"Saved {saved} screen(s) to {dest}", file=sys.stderr)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("screens", nargs="?", type=int, help="number of visible screens to capture from page 1")
+    p.add_argument("-o", "--output", type=Path, default=Path("kindle.md"), help="new Markdown file (default: kindle.md)")
+    p.add_argument("--check", action="store_true", help="check dependencies and permissions without turning pages")
+    args = p.parse_args()
+    if not args.check and (args.screens is None or args.screens < 1):
+        p.error("provide a positive screen count or --check")
+    cli = dependencies()
+    if args.check:
+        print(f"Ready: {run([cli, '--version']).strip()}, Kindle, Apple Vision, and both macOS permissions.")
+    else:
+        export(cli, args.screens, args.output)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+        sys.exit(f"book-ocr: {error}")
