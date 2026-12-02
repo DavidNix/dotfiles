@@ -68,3 +68,9 @@ enabled = false
 command = "npx"
 args = ["-y", "chrome-devtools-mcp@latest"]
 
+[mcp_servers.treg]
+url = "https://treg.to/mcp/"
+# Read the bearer token from the Treg CLI login.
+http_headers_helper = '''
+jq -ce 'select(.base_url == "https://treg.to") | .token | select(length > 0) | {Authorization: ("Bearer " + .)}' "$HOME/.treg/config.json"
+'''
