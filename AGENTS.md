@@ -30,6 +30,7 @@ make bash-check FILE=bin/script # Validate a bash script
 | `claude/` | Claude Code settings, keybindings, skills |
 | `claude/mods/` | Claude Code mods, loaded via `CLAUDE_CODE_PLUGIN_DIRS` in `claude/settings.json` |
 | `.config/zed/` | Zed editor config |
+| `.config/herdr-app/` | Herdr app keys and settings. The app writes the other files there. |
 | `.config/nvim/` | Neovim config (LazyVim) |
 | `bin/agent-init` | Claude Code skills/plugin installer |
 
