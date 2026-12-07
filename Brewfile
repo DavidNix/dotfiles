@@ -3,6 +3,7 @@ tap "anomalyco/tap"
 tap "openai/tools"
 
 cask "1password-cli"
+cask "antigravity-cli"
 cask "codex"
 cask "font-fira-code-nerd-font"
 cask "hex"
