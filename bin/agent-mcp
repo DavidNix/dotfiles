@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'HELP'
+Usage: agent-mcp SERVER [NAME]
+Provide an MCP server URL or package name and an optional display name.
+
+Choose a scope at the prompt:
+  Enter or g   Global. Install for Codex, Antigravity, and OpenCode across
+               all your projects (passes --global to add-mcp).
+  p            Project. Install for Codex and OpenCode in the current
+               directory (omits --global). Run from the project root.
+  q            Quit without installing.
+HELP
+}
+
+case ${1:-} in
+    -h|--help) usage; exit 0 ;;
+    -*) usage >&2; exit 2 ;;
+esac
+if (( $# < 1 || $# > 2 )) || [[ -z ${1:-} ]]; then
+    usage >&2
+    exit 2
+fi
+
+server=$1
+args=("$server" --agent codex --agent opencode)
+if (( $# == 2 )); then
+    args+=(--name "$2")
+fi
+
+printf 'Global installs %s for Codex, Antigravity, and OpenCode.\n' "$server" >&2
+printf 'Project installs it for Codex and OpenCode in %s.\n' "$PWD" >&2
+while true; do
+    printf 'Choose scope [G]lobal / [p]roject / [q]uit (Enter for global): ' >&2
+    IFS= read -r scope || exit 1
+    case "$scope" in
+        ''|[gG]|global) args+=(--global --agent antigravity); break ;;
+        [pP]|project) break ;;
+        [qQ]|quit) exit 0 ;;
+    esac
+done
+
+exec npx --yes add-mcp@latest "${args[@]}" --yes

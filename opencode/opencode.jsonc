@@ -103,6 +103,10 @@
         "url": "https://mcp.stripe.com",
         "disabled": true,
       },
+      "godaddy": {
+        "type": "remote",
+        "url": "https://mcp.godaddy.com",
+      },
       "chrome-devtools": {
         "type": "local",
         // Chrome runs outside oc's Seatbelt sandbox via bin/chrome-cdp; the MCP
