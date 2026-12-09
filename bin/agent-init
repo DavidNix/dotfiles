@@ -159,6 +159,7 @@ install_skills() {
     echo "Installing skills..."
 
     # Use OpenCode's built-in customize-opencode skill instead of a local equivalent.
+    # The local collection includes write-go and write-rust.
     echo -e "  Installing local repo skills from ${LOCAL_SKILLS_SOURCE}..."
     try_or_warn_quiet "Installing local skills" npx --yes skills add "$LOCAL_SKILLS_SOURCE" -g -y -a "claude-code" -a "opencode"
 
