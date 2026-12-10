@@ -15,6 +15,26 @@ from pathlib import Path
 
 APP = Path("/Applications/CuaDriver.app/Contents/MacOS/cua-driver")
 SESSION = f"book-ocr-{os.getpid()}"
+DISPLAY_FRAME = """
+ObjC.import('AppKit')
+function run(args) {
+    const x = Number(args[0]), y = Number(args[1])
+    const screens = $.NSScreen.screens
+    if (!screens.count) throw Error('No macOS display is available')
+    const top = screens.objectAtIndex(0).frame.size.height
+    let screen = screens.objectAtIndex(0)
+    for (let i = 0; i < screens.count; i++) {
+        const candidate = screens.objectAtIndex(i), f = candidate.frame
+        if (x >= f.origin.x && x < f.origin.x + f.size.width &&
+            top - y >= f.origin.y && top - y < f.origin.y + f.size.height) {
+            screen = candidate
+            break
+        }
+    }
+    const f = screen.visibleFrame
+    return JSON.stringify({x:f.origin.x, y:top-f.origin.y-f.size.height, width:f.size.width, height:f.size.height})
+}
+"""
 VISION = """
 ObjC.import('Vision')
 ObjC.import('ImageIO')
@@ -73,10 +93,38 @@ class Reader:
         self.cli = cli
         self.image = image
         self.window = {}
-        windows = self.call("list_windows", app="com.amazon.Lassen", on_screen_only=True)["windows"]
+        windows = self.windows()
         if len(windows) != 1:
             raise RuntimeError("Open one visible Kindle reading window.")
         self.window = {k: windows[0][k] for k in ("pid", "window_id")}
+
+        bounds = windows[0]["bounds"]
+        x = bounds["x"] + bounds["width"] / 2
+        y = bounds["y"] + bounds["height"] / 2
+        self.frame = json.loads(run(
+            ["/usr/bin/osascript", "-l", "JavaScript", "-", str(x), str(y)], input=DISPLAY_FRAME,
+        ))
+        self.ensure_maximized(bounds)
+
+    def windows(self):
+        args = json.dumps(dict(app="com.amazon.Lassen", on_screen_only=True, session=SESSION))
+        return json.loads(run([self.cli, "call", "list_windows", args]))["windows"]
+
+    def ensure_maximized(self, bounds=None):
+        if bounds is None:
+            window = next((w for w in self.windows() if w["window_id"] == self.window["window_id"]), None)
+            if window is None:
+                raise RuntimeError("The Kindle reading window is no longer visible.")
+            bounds = window["bounds"]
+        frame = self.frame
+        if (bounds["x"] <= frame["x"] + 2 and bounds["y"] <= frame["y"] + 2
+                and bounds["x"] + bounds["width"] >= frame["x"] + frame["width"] - 2
+                and bounds["y"] + bounds["height"] >= frame["y"] + frame["height"] - 2):
+            return
+        result = self.call("set_window_frame", **frame)
+        if result.get("effect") != "confirmed":
+            raise RuntimeError("Could not maximize and verify the Kindle reading window.")
+        time.sleep(0.45)
 
     def call(self, name, *, photo=False, **params):
         cmd = [self.cli, "call", name, json.dumps(dict(self.window, session=SESSION, **params))]
@@ -86,6 +134,8 @@ class Reader:
         return json.loads(run(cmd))
 
     def state(self, photo=False):
+        if photo:
+            self.ensure_maximized()
         return self.call("get_window_state", photo=photo, include_screenshot=photo, tree_format="elements", max_image_dimension=0)
 
     def wait(self, predicate):
@@ -131,6 +181,7 @@ class Reader:
         raise RuntimeError("Could not confirm page 1 or location 1. No screens exported.")
 
     def turn(self, key):
+        self.ensure_maximized()
         self.call("press_key", key=key, delivery_mode="background")
         time.sleep(0.45)
 
