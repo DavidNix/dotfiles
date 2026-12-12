@@ -27,8 +27,25 @@ install-scripts: ## Symlink custom scripts to ~/.local/bin
 	done
 	@echo "Scripts installed successfully"
 
+.PHONY: relink-antigravity
+relink-antigravity: ## Merge shared allow rules and link Antigravity CLI settings
+	@# Keep trusted workspaces and other machine-specific settings out of Git.
+	@set -e; \
+	dest=~/.gemini/antigravity-cli/settings.json; \
+	shared=antigravity/settings.json; \
+	target="$$PWD/antigravity/settings.local.json"; \
+	mkdir -p "$$(dirname "$$dest")"; \
+	src="$$dest"; \
+	[[ -f "$$src" ]] || src="$$target"; \
+	[[ -f "$$src" ]] || src="$$shared"; \
+	tmp=$$(mktemp "$$target.XXXXXX"); \
+	trap 'rm -f "$$tmp"' EXIT; \
+	jq -e --slurpfile shared "$$shared" '.permissions.allow += ($$shared[0].permissions.allow - (.permissions.allow // []))' "$$src" > "$$tmp"; \
+	mv "$$tmp" "$$target"; \
+	ln -sf "$$target" "$$dest"
+
 .PHONY: relink
-relink: install-scripts herdr-plugins ## Create new symbolic links for dotfiles in this dir to your home dir.
+relink: install-scripts herdr-plugins relink-antigravity ## Create new symbolic links for dotfiles in this dir to your home dir.
 	@echo "Generating links.."
 	@# Link all the dotfiles
 	find $$PWD -name ".[^.]*" -type f -print0 | xargs -0tJ % ln -sf %  ~
