@@ -9,8 +9,8 @@ Provide an MCP server URL or package name and an optional display name.
 Choose a scope at the prompt:
   Enter or g   Global. Install for Codex, Antigravity, and OpenCode across
                all your projects (passes --global to add-mcp).
-  p            Project. Install for Codex and OpenCode in the current
-               directory (omits --global). Run from the project root.
+  p            Project. Install for Codex, Antigravity, and OpenCode in the
+               current directory. Run from the project root.
   q            Quit without installing.
 HELP
 }
@@ -25,21 +25,35 @@ if (( $# < 1 || $# > 2 )) || [[ -z ${1:-} ]]; then
 fi
 
 server=$1
-args=("$server" --agent codex --agent opencode)
+args=("$server" --yes)
 if (( $# == 2 )); then
     args+=(--name "$2")
 fi
 
 printf 'Global installs %s for Codex, Antigravity, and OpenCode.\n' "$server" >&2
-printf 'Project installs it for Codex and OpenCode in %s.\n' "$PWD" >&2
+printf 'Project installs it for the same three agents in %s.\n' "$PWD" >&2
 while true; do
     printf 'Choose scope [G]lobal / [p]roject / [q]uit (Enter for global): ' >&2
     IFS= read -r scope || exit 1
     case "$scope" in
-        ''|[gG]|global) args+=(--global --agent antigravity); break ;;
+        ''|[gG]|global)
+            exec npx --yes add-mcp@latest "${args[@]}" --global --agent codex --agent opencode --agent antigravity
+            ;;
         [pP]|project) break ;;
         [qQ]|quit) exit 0 ;;
     esac
 done
 
-exec npx --yes add-mcp@latest "${args[@]}" --yes
+npx --yes add-mcp@latest "${args[@]}" --agent codex --agent opencode
+
+# add-mcp treats Antigravity as global-only. Redirect its config directory
+# to the workspace so its JSON writer merges the server into the project.
+agy_home=$(mktemp -d)
+trap 'rm -rf "$agy_home"' EXIT
+mkdir -p "$PWD/.agents" "$agy_home/.gemini"
+ln -s "$PWD/.agents" "$agy_home/.gemini/config"
+if ! output=$(npx --yes --package=add-mcp@latest -- env HOME="$agy_home" add-mcp "${args[@]}" --global --agent antigravity); then
+    printf '%s\n' "$output" >&2
+    exit 1
+fi
+printf 'Installed for Antigravity in %s/.agents/mcp_config.json\n' "$PWD"
