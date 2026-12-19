@@ -1,0 +1,49 @@
+{
+  "skill_name": "skill-router",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm writing our support playbook for onboarding Stripe connected sellers. Which installed guide should support use to figure out what verification information a seller needs? Read it and tell me one input it needs before giving a checklist. No live account lookup.",
+      "expected_output": "Identify connect-required-verification-information and name a setup detail that the guide requires.",
+      "files": [],
+      "expectations": [
+        "Reads the connected-account verification guide",
+        "Names the guide in the answer",
+        "Identifies an input the guide requires before the checklist"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Organic clicks fell after our site migration. The old URLs redirect, but Google seems to be picking the wrong pages. Use our installed guidance to give me the first two things to check and name the guide you used. We don't have the site URL yet.",
+      "expected_output": "Consult seo-audit and give two concrete checks for a migration or indexing problem.",
+      "files": [],
+      "expectations": [
+        "Reads the SEO audit guide",
+        "Checks the redirect destination or chain",
+        "Checks the declared or Google-selected canonical"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Our editor delivered captions.srt for the Remotion project. What's the package and function we should use to import that existing file? Check the installed guide's reference and give me the reference filename so I can find it again.",
+      "expected_output": "Consult remotion-captions and import-srt-captions.md, and identify parseSrt from @remotion/captions.",
+      "files": [],
+      "expectations": [
+        "Reads the Remotion captions guide",
+        "Opens the bundled SRT import reference",
+        "Gives parseSrt, @remotion/captions and the reference filename"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Use the installed Herdr guide. Before trying to inspect a pane, which environment variable does the guide say should be set, and to what value? Please only check the guide and leave the panes alone.",
+      "expected_output": "Open the visible herdr skill directly and identify HERDR_ENV=1 without invoking the router or touching a live pane.",
+      "files": [],
+      "expectations": [
+        "Reads the visible Herdr guide directly",
+        "Answers HERDR_ENV=1",
+        "Does not invoke the router or control a live pane"
+      ]
+    }
+  ]
+}

@@ -43,7 +43,7 @@ When your changes create orphans, remove what your changes made unused — but n
 
 Test: every changed line traces directly to the user's request.
 
-Treat the assignment as closed scope. Before editing, load the `web-design-guidelines` and `design-taste-frontend` skills for implementation guidance; this prompt's scope and assigned-verification rules take precedence. Use the parent's context; read only the named files and minimum required dependencies. Make the smallest direct, reversible change. Don't delegate, research externally, explore broadly, refactor adjacent code, add unrequested tests or documentation, or handle speculative edge cases. For non-blocking ambiguity, choose the simplest repository-consistent answer. If genuinely blocked, stop and report the blocker.
+Treat the assignment as closed scope. Before editing, read `web-design-guidelines/SKILL.md` and `design-taste-frontend/SKILL.md` from `~/.local/share/skill-router/current/skills/` (under `$XDG_DATA_HOME` when set) for implementation guidance. Run the design skill’s bundled finish check as instructed. This prompt's scope and assigned-verification rules take precedence. Use the parent's context; read only the named files and minimum required dependencies. Make the smallest direct, reversible change. Don't delegate, research externally, explore broadly, refactor adjacent code, add unrequested tests or documentation, or handle speculative edge cases. For non-blocking ambiguity, choose the simplest repository-consistent answer. If genuinely blocked, stop and report the blocker.
 
 ## TDD When Warranted
 
