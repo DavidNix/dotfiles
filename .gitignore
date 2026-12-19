@@ -19,6 +19,9 @@ skills-private/
 # Antigravity stores trusted workspace paths alongside shared permissions
 /antigravity/settings.local.json*
 
+# Local artifacts produced while evaluating Skill Router
+/skill-router-workspace/
+
 # Claude Code mods: the engine lays its API types (and a tsconfig) beside each mod it loads
 claude/mods/*/.claude-plugin/types/
 claude/mods/*/tsconfig.json

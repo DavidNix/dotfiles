@@ -51,8 +51,6 @@ Read these files directly for details.
 
 ## Agent Skills/Plugin Maintenance
 
-Custom skills live in `skills` and are installed with https://github.com/vercel-labs/skills. E.g. `npx skills add -g ./skills/` 
+Custom skills live in `skills/`. Edit the source and run `bin/agent-init --skills-only` to install. The installer uses `uv` and `npx` to stage each source with the Vercel Skills CLI. Each skill in the `TOP_LEVEL` set in `script/install-skills.py` gets a native discovery link. Other active skills are available through the top-level `skill-router` skill. Its catalog lives at `${XDG_DATA_HOME:-$HOME/.local/share}/skill-router/current/skills/`.
 
-Private skills (work-specific or otherwise not for publishing) live in `skills-private`, which is gitignored. `bin/agent-init` installs them when the folder has any. This repo is public, so never move a private skill into `skills`. Edit skills in this repo and re-run the install; the copies in `~/.agents/skills` get overwritten.
-
-When adding, removing, or updating skills, update `bin/agent-init` to match.
+Private skills belong in gitignored `skills-private/`. The installer keeps their packages and metadata on the machine. Retired local skills go in `archive/skills/`. Add external sources or change per-skill placement in `script/install-skills.py`, which `bin/agent-init` calls. `--reset` rebuilds the managed catalog and reconciles its links.
