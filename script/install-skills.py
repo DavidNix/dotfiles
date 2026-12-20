@@ -18,6 +18,7 @@ import sys
 import tempfile
 import time
 import uuid
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import yaml
@@ -30,6 +31,7 @@ TOP_LEVEL = {
 }
 # An empty selection installs the collection, including newly published skills.
 SOURCES = {
+    "dataforseo": (),
     "skills": (), "skills-private": (),
     "DavidNix/nixpowers": (), "emilkowalski/skills": (), "https://docs.stripe.com": (),
     "anthropics/skills": ("skill-creator", "pdf", "xlsx", "docx"),
@@ -80,8 +82,48 @@ def content_hash(folder):
     return digest.hexdigest()
 
 
+# https://dataforseo.com/templates/ai-skills/ publishes standalone ZIPs.
+DATAFORSEO_ARCHIVES = {
+    "ai-keyword-search-volume-analyzer.zip": "adcb420b2bf000a4ea3b47a05204df7c8650ae937a31c3ce3d265b9a7d6e946d",
+    "ai-visibility-report-bbPahw.zip": "6ca59022637b10e39a6a8d0d9aa72ffaf8957aaccb682ad0d86a792a1182ff69",
+    "competitor-backlink-gap-GWeic2.zip": "9cf54891fc709c070c9b2d26a963dff1873b3f52609ed00af8967d1ea5483280",
+    "content-plan-builder-uHfIRk.zip": "769613dbc5f9bf197f2ee4dfd5d24d4ba4900e47d541e8e301d897a68b229746",
+    "google-ai-overview-keyword-finder.zip": "69f1373c688db58d14940f23447797ec8044b395f398fa9aa1bb860dc3dee4ca",
+    "keyword-cannibalization-detector.zip": "473b1b8a2bd9a32af655eb3b9e4d48970fcee1ad8bbc98b222af25c4d59f2beb",
+    "ppc-keyword-gap-bSwECq.zip": "0f585e3d57cca3e60b9bad71242241c3893dfb2a0792561a796ca0b38c1dd465",
+    "seo-portfolio-audit-tFWW2d.zip": "c6b0e58b91a02bc2c5bfeef63c1ef0ccd9628f4976a129744ec97735d94009ae",
+    "seo-visibility-report-rqcPUx.zip": "14be26457f80bfd0636057ec7dfd468a099cff7ce614158b1e42deb4c60ec03a",
+}
+
+
+def fetch_dataforseo(project):
+    packages = []
+    for filename, digest in DATAFORSEO_ARCHIVES.items():
+        url = f"https://dataforseo.com/templates/wp-content/uploads/dfs-downloads/{filename}"
+        archive = project / filename
+        subprocess.run(["curl", "-fsS", "--max-time", "60", "--retry", "2", "-o", str(archive), url], check=True)
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"DataForSEO checksum mismatch: {filename}")
+        with zipfile.ZipFile(archive) as bundle:
+            roots = {member.split("/")[0] for member in bundle.namelist()}
+            if len(roots) != 1 or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name := roots.pop()):
+                raise ValueError(f"Invalid DataForSEO package: {filename}")
+            if any(".." in Path(member).parts for member in bundle.namelist()):
+                raise ValueError(f"Unsafe archive path in {filename}")
+            bundle.extractall(project)
+        folder = project / name
+        front = metadata(folder)
+        if front["name"] != name:
+            raise ValueError(f"Unexpected skill name in {filename}")
+        packages.append((folder, front, {"source": url, "sha256": digest, "computedHash": content_hash(folder)}))
+    return packages
+
+
 def fetch(source, selection, project, root):
     project.mkdir()
+    print(f"Staging {source}", flush=True)
+    if source == "dataforseo":
+        return fetch_dataforseo(project)
     origin = str(root / source) if source in ("skills", "skills-private") else source
     env = {**os.environ, "DISABLE_TELEMETRY": "1", "XDG_STATE_HOME": str(project / ".state")}
 
@@ -91,7 +133,6 @@ def fetch(source, selection, project, root):
         if result.returncode:
             raise RuntimeError(f"Fetching {source} failed:\n{result.stdout[-3000:]}")
 
-    print(f"Staging {source}", flush=True)
     add(selection or ["*"])
     if source == "emilkowalski/skills":
         add(["prototype"], "--rename", "emil-prototype")

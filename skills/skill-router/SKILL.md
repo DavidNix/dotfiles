@@ -1,6 +1,6 @@
 ---
 name: skill-router
-description: Find an installed specialist skill when no visible skill fits, or when the user names a skill missing from the list. Search the local catalog by name or task.
+description: Use this whenever a referenced skill is missing from the visible skill list or fails to load by name. Check the local catalog before reporting it missing, asking the user for a path, or skipping it. This includes skills named by the user, another skill, an agent, a command, or project instructions such as AGENTS.md. Also search by task when no visible skill fits.
 ---
 
 # Skill Router
@@ -12,6 +12,6 @@ python3 "<skill-dir>/scripts/find.py" 'short task in the user’s words'
 python3 "<skill-dir>/scripts/find.py" --name seo-audit
 ```
 
-Use `--name` for an explicit request, including a skill named by another skill. For a task, include the product, problem and desired action. The lookup returns up to three matches. Read the best fitting `SKILL.md` at the returned path, then apply it to the original request. Resolve its scripts and references relative to that file. Use your existing tool permissions. For a routed design-taste-frontend task, run its documented finish check explicitly.
+For any named reference, try `--name` first, even if a visible skill covers a similar task. For a task, include the product, problem and desired action. The lookup returns up to three matches. Read the best fitting `SKILL.md` at the returned path, then apply it to the original request. Resolve its scripts and references relative to that file. Use your existing tool permissions. For a routed design-taste-frontend task, run its documented finish check explicitly.
 
 If the shell is unavailable and you know the exact skill ID, read `~/.local/share/skill-router/current/skills/<id>/SKILL.md` directly (use `$XDG_DATA_HOME` in place of `~/.local/share` when configured). An empty result or a poor match means you can continue the task with your usual tools.

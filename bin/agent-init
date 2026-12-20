@@ -150,7 +150,7 @@ main() {
         install_claude
         install_opencode
     fi
-    # The installer stages active sources, publishes the router, and migrates owned links.
+    # Stage Skills CLI sources and checksum-pinned DataForSEO archives before publishing the router.
     uv run --script "$DOTFILES_ROOT/script/install-skills.py" ${reset_option:+"$reset_option"}
     if [[ "$SKILLS_ONLY" == "true" ]]; then
         return

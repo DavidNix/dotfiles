@@ -126,6 +126,7 @@ def catalog_eval(store):
         "organic search traffic dropped after migration": "seo-audit",
         "canonical URLs after website migration SEO": "seo-audit",
         "import existing SRT captions Remotion": "remotion-captions",
+        "DataForSEO keyword cannibalization detector": "keyword-cannibalization-detector",
     }
     for query, expected in tasks.items():
         result = lookup(query)

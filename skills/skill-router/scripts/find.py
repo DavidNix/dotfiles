@@ -51,6 +51,9 @@ def search(query, entries, exact=False):
         for term in matches:
             rarity = math.log((len(entries) + 1) / (frequency[term] + 1))
             score += rarity * (4 * (term in name) + (term in description) + 0.5 * (term in source))
+        # A lone name match can outweigh several more specific description terms.
+        if len(matches) == 1 and len(terms) > 1:
+            score *= 0.5
         if score > 0:
             ranked.append((score, entry))
     return [entry for _, entry in sorted(ranked, key=lambda pair: (-pair[0], pair[1]["name"]))[:3]]
