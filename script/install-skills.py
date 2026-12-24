@@ -38,6 +38,7 @@ SOURCES = {
     "obra/the-elements-of-style": ("writing-clearly-and-concisely",),
     "blader/humanizer": (), "zarazhangrui/frontend-slides": ("frontend-slides",),
     "vercel-labs/agent-skills": ("web-design-guidelines",),
+    "GoogleChrome/modern-web-guidance": ("modern-web-guidance",),
     "Leonxlnx/taste-skill": ("design-taste-frontend",),
     "nextlevelbuilder/ui-ux-pro-max-skill": ("ui-ux-pro-max",),
     "cloudflare/security-audit-skill": ("security-audit",),
