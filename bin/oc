@@ -7,6 +7,7 @@ usage() {
 Usage: oc [--without-sandbox] [--ds] [--gpt] [--builder MODEL] [--] [OPENCODE_ARGS...]
 
 Run OpenCode V2 with filesystem writes sandboxed by default.
+The entire ~/src tree is writable from any launch directory.
 
 Work machines (whoami or $USER contains "ondo") lack the local nixlab models, so
 they use openai/gpt-6.1-sol-fast for title, summary, builder, frontend-builder,
@@ -135,6 +136,7 @@ main() {
     [[ -r "$config_file" ]] || die "sandbox config is unavailable: $config_file"
 
     sandbox_init oc
+    sandbox_allow_dir "$HOME/src"
     local config_dir data_dir state_dir
     config_dir="$XDG_CONFIG_HOME/opencode"
     data_dir="$XDG_DATA_HOME/opencode"

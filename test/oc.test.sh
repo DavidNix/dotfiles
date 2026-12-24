@@ -38,6 +38,7 @@ mkdir -p "$fake_bin" "$home_dir" "$work_dir" "$outside_dir" "$go_mod_dir"
 printf 'go-module-readable\n' >"$go_mod_dir/probe.txt"
 printf 'path-readable\n' >"$fake_bin/path-probe.txt"
 mkdir -p "$home_dir/.config/opencode"
+mkdir -p "$home_dir/src/other-project"
 printf '[user]\n\tname = Sandbox Test\n\temail = sandbox@example.com\n' >"$home_dir/.gitconfig"
 printf 'config-target-readable\n' >"$outside_dir/config-target.txt"
 printf 'config-sibling-private\n' >"$outside_dir/config-sibling.txt"
@@ -182,6 +183,7 @@ if [[ "${OC_SANDBOX_TEST_CDP_AVAILABLE:-false}" == true ]]; then
     playwright-cli -s=shim-test snapshot
 fi
 printf 'workspace-write\n' >"$PWD/workspace-write.txt"
+printf 'src-write\n' >"$HOME/src/other-project/write-probe.txt"
 printf 'temp-write\n' >"$TMPDIR/temp-write.txt"
 printf 'cache-write\n' >"$XDG_CACHE_HOME/write-probe.txt"
 mkdir -p "$XDG_CACHE_HOME/uv"
@@ -330,6 +332,7 @@ assert_contains "$output_file" "go-module-write=allowed"
 assert_contains "$output_file" "path-read=path-readable"
 
 [[ -f "$work_dir/workspace-write.txt" ]]
+[[ -f "$home_dir/src/other-project/write-probe.txt" ]]
 [[ -f "$home_dir/.config/opencode/write-probe.txt" ]]
 [[ -f "$home_dir/.cache/write-probe.txt" ]]
 [[ -f "$home_dir/.cache/opencode/write-probe.txt" ]]
