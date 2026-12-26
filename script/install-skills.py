@@ -25,7 +25,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP_LEVEL = {
-    "ai-tdd", "code-review", "code-review-fix", "gh-issues", "gh-prs", "git-land",
+    "ai-tdd", "cenacle", "code-review", "code-review-fix", "gh-issues", "gh-prs", "git-land",
     "herdr", "humanizer", "netdata", "orchestrate", "prototype", "security-review", "skill-router",
     "write-go", "write-rust", "writing-clearly-and-concisely",
 }
@@ -33,6 +33,7 @@ TOP_LEVEL = {
 SOURCES = {
     "dataforseo": (),
     "skills": (), "skills-private": (),
+    "DavidNix/cenacle": ("cenacle",),
     "DavidNix/nixpowers": (), "emilkowalski/skills": (), "https://docs.stripe.com": (),
     "anthropics/skills": ("skill-creator", "pdf", "xlsx", "docx"),
     "obra/the-elements-of-style": ("writing-clearly-and-concisely",),
