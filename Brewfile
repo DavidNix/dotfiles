@@ -7,6 +7,7 @@ cask "antigravity-cli"
 cask "codex"
 cask "font-fira-code-nerd-font"
 cask "hex"
+cask "rex-app"
 
 # brew "air" This is NOT the golang filewatcher, but something related to R
 brew "ansible"
