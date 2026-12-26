@@ -11,6 +11,7 @@ end
 
 return {
   plan = { neon("xhigh"), astra("max") },
+  marketing = { astra("medium"), neon("medium") },
   review = {
     skills = { "code-review" },
     agents = { neon("xhigh"), astra("xhigh") },
