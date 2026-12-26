@@ -17,7 +17,7 @@ return {
     agy {
       name = "orchestrator",
       model = "gemini-pro-orchestrator-neon",
-      mode = "accept-edits",
+      mode = "auto",
       concurrency = "exclusive",
     },
   },
