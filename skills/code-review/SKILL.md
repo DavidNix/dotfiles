@@ -7,7 +7,7 @@ description: Thorough, critical code review focused on correctness, business log
 
 Review the specified code thoroughly and critically. Prioritize finding real issues over being agreeable. Focus on functional correctness, business behavior, implementation, tests, and documentation.
 
-Perform the entire review yourself. Do NOT delegate to subagents or use the Task tool for discovery, analysis, verification, or any other part of the review. Do not run tests, builds, or linters. The caller handles verification.
+Perform the entire review yourself. Leave all files unchanged. Do NOT delegate to subagents or use the Task tool for discovery, analysis, verification, or any other part of the review. Do not run tests, builds, or linters. The caller handles verification.
 
 ### What to Review
 
@@ -48,6 +48,8 @@ If `$ARGUMENTS` specifies files or paths, review those. Or if user specifies a t
 - Documentation is unambiguous
 
 ### Output Format
+
+If you could not inspect part of the requested scope, identify it and explain why. If you found no issues, say so and specify what you reviewed.
 
 Structure your review with clearly visible priority sections. Each issue gets a unique ID based on priority.
 
