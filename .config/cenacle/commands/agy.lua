@@ -2,11 +2,12 @@ return function(opts)
   check_options(opts, { name = "string", model = "string", mode = "string", instructions = "string", concurrency = "string" })
   local mode = opts.mode or "plan"
   assert(mode == "plan" or mode == "auto" or mode == "accept-edits")
-  local base = "agy" .. (opts.model and " --model " .. opts.model or "")
+  local base = "agy" .. (opts.model and " --model {model}" or "")
     .. " --input-format stream-json --output-format stream-json --disable-slash-commands --mode " .. mode
   local policy = [[ --settings '{"permissions":{"deny":["write_file(*)","command(*)","execute_url(*)","mcp(*)"]}}']]
   return {
     name = opts.name,
+    model = opts.model,
     command = base,
     resume = base .. " --conversation {session_id}",
     review_command = base .. policy,

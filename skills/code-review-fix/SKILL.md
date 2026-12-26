@@ -14,19 +14,20 @@ dispatch a builder or start a council inside a Cenacle child.
 1. Record HEAD and the dirty paths from `git status --porcelain`. Preserve
    any earlier baseline supplied by `orchestrate`. Resolve the arguments
    once using the `code-review` scope rules. Include applicable untracked files.
-2. Follow the `cenacle` skill from the target repository. Set `$caller` to
-   your Cenacle name followed by any existing exclusions. Preview both
-   councils. If the user explicitly opts out of security review, skip
-   `security-review` throughout, including preview and fallback.
+2. Follow the `cenacle` skill from the target repository. Use Cenacle
+   v0.3.0 or later to run both tasks in one council. Set `$caller` to your
+   Cenacle name followed by any existing exclusions. If the user explicitly
+   opts out of security review, use the single-task instructions below for
+   `review` and skip security review entirely, including preview and fallback.
 
    ```sh
-   cenacle council --from "$caller" --type review --dry-run
-   cenacle council --from "$caller" --type security-review --dry-run
+   cenacle council --from "$caller" --type review --type security-review --dry-run
    ```
 
-3. Check each preview's type, agents and guidance. Prepare separate briefs
-   with the same repository, scope and evidence. Read the skills locally
-   and include their criteria, severity definitions and findings format.
+3. Check the agents and guidance under `tasks.review` and
+   `tasks["security-review"]`. Prepare separate briefs with the same
+   repository, scope and evidence. Read the skills locally and include
+   their criteria, severity definitions and findings format.
    - For `review`, use `code-review` to prepare `$code_brief`.
    - For `security-review`, use `security-review` to prepare `$security_brief`.
      Require defensive review of local code only, with `SEC-*` IDs and
@@ -35,29 +36,44 @@ dispatch a builder or start a council inside a Cenacle child.
    Each brief must stand alone. Require independent, read-only review
    without delegation, tests, builds or linters. Omit conversation history,
    plan summaries and implementation rationale.
-4. Launch the successfully previewed councils **in parallel**, each in a
-   separate process with its own output. Use fresh sessions and preserve
-   the previewed exclusions.
+4. Start fresh sessions with the previewed arguments. Send one JSON object
+   with a nonempty string for each task. Cenacle runs the tasks in parallel.
 
    ```sh
-   printf '%s\n' "$code_brief" | cenacle council --from "$caller" --type review -
+   jq -n --arg code "$code_brief" --arg security "$security_brief" \
+     '{review: $code, "security-review": $security}' |
+     cenacle council --from "$caller" --type review --type security-review -
    ```
 
-   ```sh
-   printf '%s\n' "$security_brief" | cenacle council --from "$caller" --type security-review -
-   ```
+5. Read `tasks[type].agents[name]` for every previewed pair, even on exit 1.
+   Check each status and answer. Report missing or failed replies and keep
+   all usable reports. If a requested task yields no usable reports, run
+   only that review locally with its corresponding skill and disclose the
+   fallback. Finish all reviews before editing.
 
-5. Wait for every enabled council. Inspect each agent's JSON status and
-   answer even on exit 1. Report failed previews and missing or failed
-   replies. Keep all successful reports. If an enabled council yields no
-   usable reports, disclose the gap and run only that review locally with
-   its corresponding skill. Finish all reviews before editing.
+### Single task
+
+For a security opt-out, use the commands below. If the combined preview
+fails, report the error and preview each requested task separately. Use
+the matching type and brief for each successful preview. Apply the same
+local fallback for any task that cannot be previewed. Keep all exclusions.
+
+```sh
+cenacle council --from "$caller" --type review --dry-run
+```
+
+Check the top-level `type`, `agents` and guidance. Prepare the brief as
+above, send plain text and read the top-level `agents[name]` results.
+
+```sh
+printf '%s\n' "$code_brief" | cenacle council --from "$caller" --type review -
+```
 
 ## Validate and fix
 
 Check every claim against the current code, call paths, tests and requirements.
-Treat replies as evidence. Merge reports of the same root cause across both
-councils, retaining task type, reviewer name, original ID and affected locations.
+Treat replies as evidence. Merge reports of the same root cause across
+tasks, retaining task type, reviewer name, original ID and affected locations.
 Resolve disagreements and assign severity from the evidence. A single
 reviewer can uncover a real issue.
 

@@ -5,11 +5,12 @@ return function(opts)
   })
   local sandbox = opts.sandbox or "read-only"
   assert(sandbox == "read-only" or sandbox == "workspace-write")
-  local flags = (opts.model and " --model " .. opts.model or "")
+  local flags = (opts.model and " --model {model}" or "")
              .. (opts.effort and " --effort " .. opts.effort or "")
   local base = "codex exec --color never --sandbox " .. sandbox
   return {
     name = opts.name,
+    model = opts.model,
     command = base .. flags .. " --json -",
     resume = base .. " resume" .. flags .. " --json {session_id} -",
     review_command = "codex exec" .. flags
