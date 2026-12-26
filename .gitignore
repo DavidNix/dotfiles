@@ -13,6 +13,10 @@ __pycache__
 /.nvimlog
 /nvim.log
 
+# Codex writes machine-specific approvals to default.rules.
+/codex/rules/*
+!/codex/rules/shared.rules
+
 # Private agent skills (work or personal); installed by bin/agent-init, never committed
 skills-private/
 

@@ -44,8 +44,28 @@ relink-antigravity: ## Merge shared allow rules and link Antigravity CLI setting
 	mv "$$tmp" "$$target"; \
 	ln -sf "$$target" "$$dest"
 
+.PHONY: relink-codex-rules
+relink-codex-rules: ## Link shared Codex rules while keeping local approvals private
+	@# Codex skips symlinked .rules files, so link the directory.
+	@set -e; \
+	dest=~/.codex/rules; \
+	shared="$$PWD/codex/rules"; \
+	mkdir -p ~/.codex; \
+	if [[ "$$dest" -ef "$$shared" ]]; then exit 0; fi; \
+	if [[ -L "$$dest" || ( -d "$$dest" && -e "$$dest.before-dotfiles" ) ]]; then \
+		echo "Check $$dest and $$dest.before-dotfiles before relinking." >&2; exit 1; \
+	fi; \
+	if [[ -d "$$dest" ]]; then \
+		for rule in "$$dest"/*.rules(N.); do \
+			target="$$shared/$${rule:t}"; \
+			if [[ -e "$$target" ]]; then cmp "$$rule" "$$target"; else cp -p "$$rule" "$$target"; fi; \
+		done; \
+		mv "$$dest" "$$dest.before-dotfiles"; \
+	fi; \
+	ln -s "$$shared" "$$dest"
+
 .PHONY: relink
-relink: install-scripts herdr-plugins relink-antigravity ## Create new symbolic links for dotfiles in this dir to your home dir.
+relink: install-scripts herdr-plugins relink-antigravity relink-codex-rules ## Create new symbolic links for dotfiles in this dir to your home dir.
 	@echo "Generating links.."
 	@# Link all the dotfiles
 	find $$PWD -name ".[^.]*" -type f -print0 | xargs -0tJ % ln -sf %  ~
