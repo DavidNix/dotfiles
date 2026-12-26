@@ -1,6 +1,6 @@
 ---
 name: code-review-fix
-description: Use when explicitly asked for code-review-fix or as the review phase of orchestrate. Get independent Cenacle reviews, validate and deduplicate findings, fix and commit confirmed non-Critical issues, and flag Critical issues for the user.
+description: Use when explicitly asked for code-review-fix or as the review phase of orchestrate. Run Cenacle code and security reviews in parallel, validate and deduplicate findings, fix and commit confirmed non-Critical issues, and flag Critical issues for the user.
 argument-hint: "[files, paths, or branch]"
 ---
 
@@ -15,35 +15,49 @@ dispatch a builder or start a council inside a Cenacle child.
    any earlier baseline supplied by `orchestrate`. Resolve the arguments
    once using the `code-review` scope rules. Include applicable untracked files.
 2. Follow the `cenacle` skill from the target repository. Set `$caller` to
-   your Cenacle name followed by any existing exclusions. Preview a fresh
-   review and check its type, agents and guidance.
+   your Cenacle name followed by any existing exclusions. Preview both
+   councils. If the user explicitly opts out of security review, skip
+   `security-review` throughout, including preview and fallback.
 
    ```sh
    cenacle council --from "$caller" --type review --dry-run
+   cenacle council --from "$caller" --type security-review --dry-run
    ```
 
-3. Read `code-review` locally. Write one self-contained brief with the
-   repository, exact scope, relevant evidence, review criteria, severity
-   definitions and findings format. Require independent, read-only review
+3. Check each preview's type, agents and guidance. Prepare separate briefs
+   with the same repository, scope and evidence. Read the skills locally
+   and include their criteria, severity definitions and findings format.
+   - For `review`, use `code-review` to prepare `$code_brief`.
+   - For `security-review`, use `security-review` to prepare `$security_brief`.
+     Require defensive review of local code only, with `SEC-*` IDs and
+     evidence for each finding. Prohibit live probing.
+
+   Each brief must stand alone. Require independent, read-only review
    without delegation, tests, builds or linters. Omit conversation history,
-   plan summaries and implementation rationale. Reviewers need no local skills.
-4. Send the same brief to all selected reviewers with the previewed arguments.
+   plan summaries and implementation rationale.
+4. Launch the successfully previewed councils **in parallel**, each in a
+   separate process with its own output. Use fresh sessions and preserve
+   the previewed exclusions.
 
    ```sh
-   printf '%s\n' "$brief" | cenacle council --from "$caller" --type review -
+   printf '%s\n' "$code_brief" | cenacle council --from "$caller" --type review -
    ```
 
-   Inspect every agent's JSON status and answer even on exit 1. Report
-   missing or failed replies. Use successful reports. If none succeed,
-   disclose the failure and perform the code review locally.
-5. Unless the user explicitly opts out, perform `security-review` locally
-   over the same scope. Finish all reviews before editing.
+   ```sh
+   printf '%s\n' "$security_brief" | cenacle council --from "$caller" --type security-review -
+   ```
+
+5. Wait for every enabled council. Inspect each agent's JSON status and
+   answer even on exit 1. Report failed previews and missing or failed
+   replies. Keep all successful reports. If an enabled council yields no
+   usable reports, disclose the gap and run only that review locally with
+   its corresponding skill. Finish all reviews before editing.
 
 ## Validate and fix
 
 Check every claim against the current code, call paths, tests and requirements.
-Treat replies as evidence. Merge reports of the same root cause across all
-sources, retaining reviewer names, original IDs and affected locations.
+Treat replies as evidence. Merge reports of the same root cause across both
+councils, retaining task type, reviewer name, original ID and affected locations.
 Resolve disagreements and assign severity from the evidence. A single
 reviewer can uncover a real issue.
 
