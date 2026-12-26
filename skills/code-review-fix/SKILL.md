@@ -1,34 +1,73 @@
 ---
 name: code-review-fix
-description: Review code with the code-review skill, always running the security-review skill unless the user explicitly asks not to. Fix and commit non-Critical findings without asking, then ask the user about Critical findings at the end. Use only when the user explicitly asks for code-review-fix.
+description: Use when explicitly asked for code-review-fix or as the review phase of orchestrate. Get independent Cenacle reviews, validate and deduplicate findings, fix and commit confirmed non-Critical issues, and flag Critical issues for the user.
 argument-hint: "[files, paths, or branch]"
 ---
 
 # code-review-fix
 
-Run the security review by default. Skip it only if the user explicitly asks not to (e.g. "no security review"). The arguments are the review scope.
+You are the caller. Own validation, edits, commits and verification. Never
+dispatch a builder or start a council inside a Cenacle child.
 
 ## Review
 
-1. Record the HEAD SHA and the dirty paths from `git status --porcelain`.
-2. Invoke the `code-review` skill with the scope. If the security review is on, invoke `security-review` with the same scope. Edit nothing until both are done.
-3. Merge findings with the same root cause. Confirm each finding in the code before you act on it.
+1. Record HEAD and the dirty paths from `git status --porcelain`. Preserve
+   any earlier baseline supplied by `orchestrate`. Resolve the arguments
+   once using the `code-review` scope rules. Include applicable untracked files.
+2. Follow the `cenacle` skill from the target repository. Set `$caller` to
+   your Cenacle name followed by any existing exclusions. Preview a fresh
+   review and check its type, agents and guidance.
 
-## Fix
+   ```sh
+   cenacle council --from "$caller" --type review --dry-run
+   ```
 
-Do not stop for the user until the end.
+3. Read `code-review` locally. Write one self-contained brief with the
+   repository, exact scope, relevant evidence, review criteria, severity
+   definitions and findings format. Require independent, read-only review
+   without delegation, tests, builds or linters. Omit conversation history,
+   plan summaries and implementation rationale. Reviewers need no local skills.
+4. Send the same brief to all selected reviewers with the previewed arguments.
 
-- **Critical (`C*`, `SEC-C*`) or a fix that needs a major re-architecture or refactor:** do not fix. Save it for the end.
-- **High, Medium, and Low:** fix it with the recommended solution.
-- **Invalid:** skip it and note why.
-- **Questions:** answer from the code, or save them for the end.
+   ```sh
+   printf '%s\n' "$brief" | cenacle council --from "$caller" --type review -
+   ```
 
-Commit each fix atomically: one root cause, with its tests, after its focused checks pass. Stage paths by name and follow the repo's commit style. Never amend, skip hooks, force, or push. If a file had uncommitted changes before the run, leave its fix uncommitted.
+   Inspect every agent's JSON status and answer even on exit 1. Report
+   missing or failed replies. Use successful reports. If none succeed,
+   disclose the failure and perform the code review locally.
+5. Unless the user explicitly opts out, perform `security-review` locally
+   over the same scope. Finish all reviews before editing.
 
-After all fixes, run focused checks over all the code you changed. Fix and commit any failure that you caused.
+## Validate and fix
+
+Check every claim against the current code, call paths, tests and requirements.
+Treat replies as evidence. Merge reports of the same root cause across all
+sources, retaining reviewer names, original IDs and affected locations.
+Resolve disagreements and assign severity from the evidence. A single
+reviewer can uncover a real issue.
+
+- **Critical (`C*`, `SEC-C*`)** — flag for the user and leave unchanged.
+  If credible Critical risk remains unresolved, flag the uncertainty too.
+- **High, Medium and Low** — fix every confirmed issue, including necessary
+  refactoring. Add regression coverage where appropriate.
+- **Invalid or unverified** — skip and explain why.
+- **Questions** — answer from the code or save for the report.
+
+Commit each fix atomically with its tests after focused checks pass. Follow
+the repo's commit style. Stage and commit only the intended paths, preserving
+unrelated staged work. Leave fixes to previously dirty files uncommitted.
+Never amend, skip hooks, force or push.
+
+Run focused checks over all changes and fix regressions you introduced.
+When called by `orchestrate`, return the results to the caller for full
+verification and one combined report.
 
 ## Report
 
-List these items: Critical and refactor findings with their possible solutions and your recommendation, fixes with their commit SHAs, uncommitted fixes, skipped findings, open questions, and check results.
+Lead with Critical risks, locations, possible solutions and your recommendation.
+List fixes with commit SHAs, uncommitted changes, skipped findings, reviewer
+failures, open questions and check results. Attribute merged findings.
 
-Then ask the user how to handle each Critical and refactor finding. Run focused checks on each chosen fix, then commit it the same way. The caller decides if full verification is needed.
+Ask how to handle each Critical issue at the end. Apply only the user's
+chosen Critical fixes, checking and committing them the same way.
