@@ -5,6 +5,7 @@ rex.bind("ctrl+l", "pane.focus.right")
 
 rex.bind([[ctrl+shift+\]], "pane.split.right")
 rex.bind("ctrl+-", "pane.split.down")
+rex.bind("ctrl+shift+m", "pane.zoom")
 
 rex.bind("ctrl+g", "pane.go_to")
 
