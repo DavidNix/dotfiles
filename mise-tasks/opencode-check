@@ -1,0 +1,7 @@
+#!/bin/zsh
+#MISE description="Run opencode plugin checks"
+set -eu
+
+for plugin in opencode/plugins/*.js; do node --check "$plugin" || exit; done
+node --test opencode/test/*.test.js
+node --test test/oc-playwright.test.js

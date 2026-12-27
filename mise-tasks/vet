@@ -1,0 +1,5 @@
+#!/bin/zsh
+#MISE description="Run all lint, type, syntax and plugin checks"
+#MISE depends=["shellcheck", "python-check", "opencode-check", "mods-check"]
+set -eu
+mise tasks validate

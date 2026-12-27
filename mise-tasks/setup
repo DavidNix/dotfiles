@@ -1,0 +1,10 @@
+#!/bin/zsh
+#MISE description="Set up a new Mac after bootstrap (not idempotent)"
+set -eu
+
+mkdir -p ~/.ssh
+# Keep these sequential. Package installation needs the Rex link.
+for task in relink git pkgs superhuman krew agent opt-perms; do
+    mise run --skip-tools "$task"
+done
+echo "Setup complete. Start a new login shell to load your configuration."

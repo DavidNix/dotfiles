@@ -1,0 +1,6 @@
+#!/bin/zsh
+#MISE description="Show Superhuman setup instructions"
+set -eu
+
+echo "Download Superhuman at https://mail.superhuman.com"
+echo "Send yourself a test email to get Superhuman to register with macOS notification settings."

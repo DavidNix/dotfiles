@@ -1,0 +1,17 @@
+#!/bin/zsh
+#MISE description="Merge shared allow rules and link Antigravity CLI settings"
+set -eu
+
+# Keep trusted workspaces and other machine-specific settings out of Git.
+dest=~/.gemini/antigravity-cli/settings.json
+shared=antigravity/settings.json
+target="$PWD/antigravity/settings.local.json"
+mkdir -p "$(dirname "$dest")"
+src="$dest"
+[[ -f "$src" ]] || src="$target"
+[[ -f "$src" ]] || src="$shared"
+tmp=$(mktemp "$target.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+jq -e --slurpfile shared "$shared" '.permissions.allow += ($shared[0].permissions.allow - (.permissions.allow // []))' "$src" > "$tmp"
+mv "$tmp" "$target"
+ln -sf "$target" "$dest"

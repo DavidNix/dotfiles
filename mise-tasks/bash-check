@@ -1,0 +1,7 @@
+#!/bin/zsh
+#MISE description="Check one Bash script"
+set -eu
+
+file=${1:?Usage: mise run bash-check path/to/script}
+shellcheck "$file"
+bash -n "$file"

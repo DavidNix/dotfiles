@@ -1,0 +1,26 @@
+#!/bin/zsh
+#MISE description="Run shellcheck and shell syntax checks on scripts"
+set -eu
+
+files=(
+    bin/agent-init
+    bin/agent-mcp
+    bin/chrome-cdp
+    bin/claude-statusline
+    bin/git-strip-claude-trailer
+    bin/oc
+    bin/worktree
+    bin/zed-toggle-test-file
+    script/agent-sandbox.sh
+    script/macos-defaults.sh
+    test/oc.test.sh
+    tmux-init.sh
+    mise-tasks/*
+)
+for file in "${files[@]}"; do
+    case "$(head -n 1 "$file")" in
+        *zsh*) zsh -n "$file" ;;
+        *bash*) shellcheck "$file"; bash -n "$file" ;;
+        *) shellcheck "$file"; sh -n "$file" ;;
+    esac
+done

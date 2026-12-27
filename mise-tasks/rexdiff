@@ -1,0 +1,8 @@
+#!/bin/zsh
+#MISE description="Install rexdiff and generate its local Rex toggle"
+set -eu
+
+test ~/.config/rex -ef "$PWD/.config/rex" || { echo "Run: mise run relink"; exit 1; }
+GOBIN="$HOME/.local/bin" mise exec -- go install github.com/rednafi/rexdiff/cmd/rexdiff@v0.5.3
+"$HOME/.local/bin/rexdiff" install
+rex config check >/dev/null

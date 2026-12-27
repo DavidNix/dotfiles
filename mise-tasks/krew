@@ -1,0 +1,8 @@
+#!/bin/zsh
+#MISE description="Installs kubectl krew plugins"
+set -eu
+
+kubectl krew upgrade
+kubectl krew install ctx
+kubectl krew install ns
+kubectl krew install stern

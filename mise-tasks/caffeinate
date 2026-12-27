@@ -1,0 +1,11 @@
+#!/bin/zsh
+#MISE description="Keep the Mac awake for a number of hours"
+set -eu
+
+hours=${1:-}
+if ! [[ "$hours" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Usage: mise run caffeinate 4"
+    exit 1
+fi
+echo "Keeping Mac awake for $hours hours (until $(date -v+${hours}H '+%H:%M')). Ctrl-C to stop."
+caffeinate -dims -t $(( $hours * 3600 ))

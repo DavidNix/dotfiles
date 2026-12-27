@@ -6,9 +6,17 @@ I tried using chezmoi, but I did not like having to add files each time I made a
 
 I prefer symlinks so I can make a change and then push updates.
 
+## Setup
+
+On a new Apple Silicon Mac, install the Command Line Tools if prompted by macOS, then run `make bootstrap` from the checkout. For a work Mac use `make bootstrap GIT_EMAIL=you@work.com`. Bootstrap installs Homebrew, mise and jq as needed, trusts this checkout and runs `mise run --skip-tools setup` to defer tool installation until after Homebrew packages. Full setup is a one-time operation. It links files into your home, installs packages, configures Git and changes ownership and permissions under `/opt`. Open a new login shell afterward.
+
+On a configured Mac, review the checkout and run `mise trust ./mise.toml` once if needed. Run `mise run relink` from the permanent checkout to migrate the old tool-version symlink. The new link at `~/.config/mise/conf.d/dotfiles.toml` shares the tools while leaving the main mise config alone. Task scripts stay in `mise-tasks/`.
+
+Use `mise tasks` to list commands. Run `mise run pkgs` to refresh packages, `mise run vet` for all checks, `mise run bash-check bin/oc` for one Bash file or `mise run caffeinate 2` to keep the Mac awake for two hours.
+
 ## book-ocr (macOS)
 
-Open a book in the Kindle reading view. Run from this repo, or use `make install-scripts` to put the command on your PATH.
+Open a book in the Kindle reading view. Run from this repo, or use `mise run install-scripts` to put the command on your PATH.
 
 ```sh
 bin/book-ocr --check
@@ -21,4 +29,4 @@ Requires Python 3.9+, Amazon Kindle, and [Cua Driver](https://cua.ai/docs/cua-dr
 
 ## Rex diff review
 
-After linking your dotfiles, run `make rexdiff` to install [rexdiff](https://github.com/rednafi/rexdiff) with mise's Go toolchain. `make pkgs` includes this step. Press **Ctrl+;** in an agent pane to open or close the diff. Change the shortcut in `.config/rex/rexdiff.lua` and run `rex config reload`. The generated toggle contains the local executable path and stays out of Git.
+After linking your dotfiles, run `mise run rexdiff` to install [rexdiff](https://github.com/rednafi/rexdiff) with mise's Go toolchain. `mise run pkgs` includes this step. Press **Ctrl+;** in an agent pane to open or close the diff. Change the shortcut in `.config/rex/rexdiff.lua` and run `rex config reload`. The generated toggle contains the local executable path and stays out of Git.

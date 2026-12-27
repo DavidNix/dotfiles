@@ -6,7 +6,7 @@
       "Bash(ls:*)",
       "Bash(wc:*)",
       "Bash(find:*)",
-      "Bash(make bash-check:*)"
+      "Bash(mise run bash-check:*)"
     ]
   },
   "spinnerTipsEnabled": false
