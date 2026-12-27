@@ -27,6 +27,10 @@ The count is **screens**, starting at Kindle's numbered page 1. The script uses 
 
 Requires Python 3.9+, Amazon Kindle, and [Cua Driver](https://cua.ai/docs/cua-driver/quickstart) with Accessibility and Screen Recording enabled. Apple Vision ships with macOS. There are no Python packages or model downloads to install. Every run checks its dependencies; `--check` runs those checks on their own.
 
-## Rex diff review
+## Rex plugins
 
-After linking your dotfiles, run `mise run rexdiff` to install [rexdiff](https://github.com/rednafi/rexdiff) with mise's Go toolchain. `mise run pkgs` includes this step. Press **Ctrl+;** in an agent pane to open or close the diff. Change the shortcut in `.config/rex/rexdiff.lua` and run `rex config reload`. The generated toggle contains the local executable path and stays out of Git.
+Run `mise run rex-plugins` from the linked checkout to install all configured Rex plugins. `mise run pkgs` includes this step. Installers run one at a time, stop on failure, and finish with `rex config check`.
+
+[rexdiff](https://github.com/rednafi/rexdiff) opens and closes the diff beside your agent with **Ctrl+;**. Change the shortcut in `.config/rex/rexdiff.lua` and run `rex config reload`. The generated toggle contains the local executable path and stays out of Git.
+
+To add a plugin, put a repeatable Bash installer in `script/rex-plugins/<name>.sh` and pin its version. The install task and shell checks discover it automatically. Keep shared settings in `.config/rex/` and ignore generated machine-specific files.

@@ -15,6 +15,7 @@ make bootstrap     # Full new Mac setup (NOT idempotent)
 make bootstrap GIT_EMAIL=you@work.com # Work Mac: global git email in ~/.gitconfig.local
 mise run defaults  # Apply macOS preferences (requires reboot)
 mise run pkgs      # Install Homebrew packages
+mise run rex-plugins # Install all configured Rex plugins
 mise run vet       # Run all lint, type, and syntax checks
 mise run bash-check bin/script # Validate a bash script
 ```

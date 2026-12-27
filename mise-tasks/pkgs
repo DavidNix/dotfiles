@@ -8,4 +8,4 @@ echo "Cleaning up brew"
 brew cleanup --verbose
 echo "Installing mise tools"
 mise install
-mise run rexdiff
+mise run rex-plugins

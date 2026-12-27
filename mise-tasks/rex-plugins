@@ -1,0 +1,17 @@
+#!/bin/zsh
+#MISE description="Install all configured Rex plugins"
+set -eu
+
+config=${REX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua}
+if [[ ! "$config" -ef "$PWD/.config/rex/init.lua" ]]; then
+    echo "Expected $config to point to this checkout. Run mise run relink first." >&2
+    exit 1
+fi
+command -v rex >/dev/null || { echo "Install Rex before its plugins." >&2; exit 1; }
+
+# Install sequentially because plugins can update the same Rex config.
+for installer in script/rex-plugins/*.sh; do
+    echo "Installing ${installer:t:r}..."
+    bash "$installer"
+done
+rex config check
