@@ -79,7 +79,6 @@ install_opencode() {
     curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
     # The upstream installer also adds a retired side-by-side command.
     rm -f "$HOME/.opencode/bin/opencode2"
-    export PATH="$HOME/.opencode/bin:$PATH"
     echo -e "${GREEN}OpenCode V2 installed${NC}"
 }
 
@@ -149,6 +148,8 @@ main() {
     if [[ "$SKILLS_ONLY" == "false" ]]; then
         install_claude
         install_opencode
+        # A fresh shell may not have the newly installed agents on PATH yet.
+        export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
     fi
     # Stage Skills CLI sources and checksum-pinned DataForSEO archives before publishing the router.
     uv run --script "$DOTFILES_ROOT/script/install-skills.py" ${reset_option:+"$reset_option"}
@@ -157,6 +158,9 @@ main() {
     fi
     add_marketplaces
     install_plugins
+    if command -v rex >/dev/null 2>&1; then
+        rex skill setup
+    fi
 
     echo ""
     echo -e "${GREEN}Done!${NC} Run 'claude plugin list' to verify plugins."
