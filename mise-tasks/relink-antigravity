@@ -15,3 +15,11 @@ trap 'rm -f "$tmp"' EXIT
 jq -e --slurpfile shared "$shared" '.permissions.allow += ($shared[0].permissions.allow - (.permissions.allow // []))' "$src" > "$tmp"
 mv "$tmp" "$target"
 ln -sf "$target" "$dest"
+
+mkdir -p ~/.gemini/config
+rules=~/.gemini/config/GEMINI.md
+if [[ ! -e "$rules" && ! -L "$rules" ]]; then
+    ln -s "$PWD/antigravity/GEMINI.md" "$rules"
+elif [[ ! "$rules" -ef "$PWD/antigravity/GEMINI.md" ]]; then
+    echo "Keeping existing $rules. Merge antigravity/GEMINI.md manually." >&2
+fi

@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "command(codex)"
+      "command(codex)",
+      "read_file(/Users/nix/.config/cenacle/*)",
+      "command(cenacle)"
     ]
   }
 }
