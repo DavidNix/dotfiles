@@ -33,6 +33,6 @@ Requires Python 3.9+, Amazon Kindle, and [Cua Driver](https://cua.ai/docs/cua-dr
 
 Run `mise run rex-plugins` from the linked checkout to install all configured Rex plugins. `mise run pkgs` includes this step. Installers run one at a time, stop on failure, and finish with `rex config check`.
 
-[rexdiff](https://github.com/rednafi/rexdiff) opens and closes the diff beside your agent with **Ctrl+;**. Change the shortcut in `.config/rex/rexdiff.lua` and run `rex config reload`. The generated toggle contains the local executable path and stays out of Git.
+[rexdiff](https://github.com/rednafi/rexdiff) opens and closes the diff beside your agent with **Ctrl+;**. After changing its version in `mise.toml`, run `mise run rex-plugins` to refresh the executable path in Rex's generated toggle. Change the shortcut in `.config/rex/rexdiff.lua` and run `rex config reload`.
 
-To add a plugin, put a repeatable Bash installer in `script/rex-plugins/<name>.sh` and pin its version. The install task and shell checks discover it automatically. Keep shared settings in `.config/rex/` and ignore generated machine-specific files.
+To add a plugin, pin its tool in `mise.toml` and put a repeatable Bash installer in `script/rex-plugins/<name>.sh`. The install task and shell checks discover it automatically. Keep shared settings in `.config/rex/` and ignore generated machine-specific files.
