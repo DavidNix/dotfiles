@@ -207,3 +207,8 @@ export PATH="$HOME/.opencode/bin:$PATH"
 if [[ -n "${SANDBOX_BIN:-}" ]]; then
   export PATH="$SANDBOX_BIN:$PATH"
 fi
+
+# Let agy report conversation titles and status without probing Rex.
+if [[ -n ${REX_BLOCK:-} ]]; then
+    export AGY_CLI_OSC7501=${AGY_CLI_OSC7501:-on}
+fi
