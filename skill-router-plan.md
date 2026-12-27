@@ -9,7 +9,7 @@ The names and descriptions advertised by the managed packages went from 49,951 t
 | Placement | Skills |
 | --- | --- |
 | Local top-level | `ai-tdd`, `code-review`, `code-review-fix`, `gh-issues`, `gh-prs`, `git-land`, `netdata`, `orchestrate`, `prototype`, `security-review`, `write-go`, `write-rust` |
-| External top-level | `herdr`, `humanizer`, `writing-clearly-and-concisely` |
+| External top-level | `humanizer`, `writing-clearly-and-concisely` |
 | New lookup skill | `skill-router` |
 | Archived | [glab](archive/skills/glab/SKILL.md) |
 
@@ -25,7 +25,7 @@ The keep list uses the installed names `security-review` and `git-land`. The loc
 
 Codex previously listed a nested Frontend Slides skill separately. OpenCode previously discovered 142 managed entries and enabled 71 for automatic use. A fresh OpenCode server using this worktree's plugins advertised all 14 managed top-level skills and all 13 account-synced skills for automatic use. The table counts managed entries only.
 
-Fresh Codex subagents answered four prompts once per configuration. The baseline advertised 79 public guides. The routed setup advertised Herdr and Skill Router. Both passed all 12 rubric checks. The three specialist tasks found the Stripe verification guide, the SEO migration audit and the Remotion SRT reference. Each took two additional tool calls through the router. Both Herdr runs opened the visible guide directly. Average time was 31.3 seconds with the router and 26.5 seconds with native discovery. Whole-run token usage averaged 178,809 and 164,178 respectively, including the evaluation harness. [Evaluation prompts](skills/skill-router/evals/evals.json)
+Fresh Codex subagents answered four prompts once per configuration. The baseline advertised 79 public guides. The routed setup advertised two guides. Both passed all 12 rubric checks. The three specialist tasks found the Stripe verification guide, the SEO migration audit and the Remotion SRT reference. Each took two additional tool calls through the router. Both direct lookup runs opened the visible guide directly. Average time was 31.3 seconds with the router and 26.5 seconds with native discovery. Whole-run token usage averaged 178,809 and 164,178 respectively, including the evaluation harness. [Evaluation prompts](skills/skill-router/evals/evals.json)
 
 The installed lookup resolved all 128 exact names and paths from outside the repository. Task, alias, explicit-only, unknown-name and unrelated-query checks passed. Temporary profiles covered first install, legacy migration, repeat install, source refresh, failure recovery, independent collisions, private skills and scoped reset. `make vet` passed. [Installer and catalog checks](test/skill-router-eval.py)
 
@@ -46,8 +46,8 @@ Before migration, the shared directory held 143 immediate skill packages. The gl
 | Anthropic | 4 | — | `docx`, `pdf`, `skill-creator`, `xlsx` | — |
 | Obra and Blader | 2 | `humanizer`, `writing-clearly-and-concisely` | — | — |
 | Design Taste, Vercel, Frontend Slides, UI UX Pro Max | 4 | — | `design-taste-frontend`, `frontend-slides`, `ui-ux-pro-max`, `web-design-guidelines` | — |
-| Cloudflare, Herdr, Herdr File Viewer, Typefully | 4 | `herdr` | `herdr-file-viewer`, `security-audit`, `typefully` | — |
-| **Total** | **142** | **15** | **126** | **1** |
+| Cloudflare, Typefully | 2 | — | `security-audit`, `typefully` | — |
+| **Total** | **140** | **14** | **125** | **1** |
 
 ### Other installed and runtime-provided skills
 
@@ -80,7 +80,7 @@ These have a separate owner or are bundled copies of packages counted above. The
 ## Acceptance checks
 
 - Use a temporary home to exercise a clean install, migration, repeat install, upstream refresh, interrupted refresh and scoped reset. Check that archived `glab` is absent from both catalogs. Check both prototype names and source identities, a private fixture, and survival of a manually installed fixture. Verify the same local source places `git-land` at the top level and makes `grill-me` discoverable only through the router.
-- Inspect fresh Claude Code, OpenCode and Codex catalogs. Count managed packages separately from plugin and synced entries. Confirm the 15 existing top-level skills and router appear, and routed files and nested plugin copies cannot leak into normal discovery. Compare the actual advertised metadata per client before and after.
-- Use Skill Creator to evaluate “Which verification information do I need from a Stripe connected account?” and “Our organic search traffic dropped after a migration. Help me audit it.” The router should lead to `connect-required-verification-information` and `seo-audit` respectively. Explicit requests for `humanizer` and `writing-clearly-and-concisely` should load directly. An explicit `herdr` request should go straight to the visible skill. Check an unknown name returns no match and that a routed skill can read a bundled reference or script from a different working directory.
+- Inspect fresh Claude Code, OpenCode and Codex catalogs. Count managed packages separately from plugin and synced entries. Confirm the 14 existing top-level skills and router appear, and routed files and nested plugin copies cannot leak into normal discovery. Compare the actual advertised metadata per client before and after.
+- Use Skill Creator to evaluate “Which verification information do I need from a Stripe connected account?” and “Our organic search traffic dropped after a migration. Help me audit it.” The router should lead to `connect-required-verification-information` and `seo-audit` respectively. Explicit requests for `humanizer` and `writing-clearly-and-concisely` should load directly. Check an unknown name returns no match and that a routed skill can read a bundled reference or script from a different working directory.
 - Exercise an orchestrated review and frontend build. Verify top-level `orchestrate` can delegate to both top-level reviewers and that the frontend builder can use routed design guidance and run its bundled finish check. Check that marketing requests including `copywriting` and `cro` go through the router.
 - Compare the routed setup with the current native setup on task completion, lookup accuracy, extra tool calls and startup metadata. Review representative outputs in Skill Creator’s eval viewer. Run `make vet` before rollout.

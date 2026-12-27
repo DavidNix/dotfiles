@@ -6,7 +6,6 @@
   "diffs": {
     "view": "auto"
   },
-  "plugins": ["./cli-plugins/herdr-session.js"],
   "keybinds": {
     "agent.cycle": "tab",
     "agent.cycle.reverse": "shift+tab",

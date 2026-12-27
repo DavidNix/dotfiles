@@ -26,7 +26,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 TOP_LEVEL = {
     "ai-tdd", "cenacle", "code-review", "code-review-fix", "gh-issues", "gh-prs", "git-land",
-    "herdr", "humanizer", "netdata", "orchestrate", "prototype", "security-review", "skill-router",
+    "humanizer", "netdata", "orchestrate", "prototype", "security-review", "skill-router",
     "write-go", "write-rust", "writing-clearly-and-concisely",
 }
 # An empty selection installs the collection, including newly published skills.
@@ -43,8 +43,8 @@ SOURCES = {
     "Leonxlnx/taste-skill": ("design-taste-frontend",),
     "nextlevelbuilder/ui-ux-pro-max-skill": ("ui-ux-pro-max",),
     "cloudflare/security-audit-skill": ("security-audit",),
-    "coreyhaines31/marketingskills": (), "herdrdev/herdr": ("herdr",),
-    "smarzban/herdr-file-viewer": ("herdr-file-viewer",), "remotion-dev/skills": (),
+    "coreyhaines31/marketingskills": (),
+    "remotion-dev/skills": (),
     "typefully/agent-skills": (),
 }
 

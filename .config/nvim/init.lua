@@ -52,7 +52,7 @@ map('n', 'k', 'gk', 'Previous visual line')
 map('x', '<', '<gv', 'Indent left')
 map('x', '>', '>gv', 'Indent right')
 map('t', '<Esc><Esc>', '<C-\\><C-n>', 'Exit terminal mode')
--- Ctrl+h/j/k/l belongs to Herdr. Use Ctrl+w h/j/k/l for Neovim splits.
+-- Ctrl+h/j/k/l belongs to Rex. Use Ctrl+w h/j/k/l for Neovim splits.
 
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = group,

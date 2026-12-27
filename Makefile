@@ -5,7 +5,7 @@
 SHELL := /bin/zsh
 export PATH := /opt/homebrew/bin:/opt/homebrew/sbin:$(PATH)
 
-SHELL_SCRIPTS := bin/agent-init bin/agent-mcp bin/chrome-cdp bin/claude-statusline bin/git-strip-claude-trailer bin/oc bin/worktree bin/zed-toggle-test-file script/agent-sandbox.sh script/herdr-plugins.sh script/macos-defaults.sh test/oc.test.sh tmux-init.sh
+SHELL_SCRIPTS := bin/agent-init bin/agent-mcp bin/chrome-cdp bin/claude-statusline bin/git-strip-claude-trailer bin/oc bin/worktree bin/zed-toggle-test-file script/agent-sandbox.sh script/macos-defaults.sh test/oc.test.sh tmux-init.sh
 PYTHON_SCRIPTS := bin/book-ocr script/install-skills.py skills/skill-router/scripts/find.py test/skill-router-eval.py
 
 default: help
@@ -65,20 +65,16 @@ relink-codex-rules: ## Link shared Codex rules while keeping local approvals pri
 	ln -s "$$shared" "$$dest"
 
 .PHONY: relink
-relink: install-scripts herdr-plugins relink-antigravity relink-codex-rules ## Create new symbolic links for dotfiles in this dir to your home dir.
+relink: install-scripts relink-antigravity relink-codex-rules ## Create new symbolic links for dotfiles in this dir to your home dir.
 	@echo "Generating links.."
 	@# Link all the dotfiles
 	find $$PWD -name ".[^.]*" -type f -print0 | xargs -0tJ % ln -sf %  ~
 	mkdir -p ~/.config
 	rm -f ~/.config/ccstatusline
-	@# Link config subdirs/files, except herdr (managed separately below)
+	@# Link config subdirs/files
 	for f in $$PWD/.config/*; do \
-		[ "$$(basename "$$f")" = "herdr" ] && continue; \
 		ln -sf "$$f" ~/.config; \
 	done
-	@# herdr: symlink only config.toml (daemon owns the rest of ~/.config/herdr)
-	mkdir -p ~/.config/herdr
-	ln -sf $$PWD/.config/herdr/config.toml ~/.config/herdr/config.toml
 	@# opencode (separate from .config/* to avoid conflicts)
 	mkdir -p ~/.config/opencode
 	@if [ -L ~/.config/opencode/tui.jsonc ]; then rm ~/.config/opencode/tui.jsonc; fi
@@ -114,7 +110,7 @@ caffeinate: ## Keep the Mac awake for HOURS=<n> hours. Ctrl-C to stop early.
 	@caffeinate -dims -t $$(( $(HOURS) * 3600 ))
 
 .PHONY: setup
-setup: relink ~/.ssh xcode homebrew git pkgs superhuman krew herdr-plugins agent opt-perms ## NOT idempotent. Install necessary tools and programs on a brand new Mac. Work Mac: GIT_EMAIL=you@work.com
+setup: relink ~/.ssh xcode homebrew git pkgs superhuman krew agent opt-perms ## NOT idempotent. Install necessary tools and programs on a brand new Mac. Work Mac: GIT_EMAIL=you@work.com
 	source ~/.zshrc
 	@echo "✅ Complete!"
 
@@ -151,6 +147,14 @@ pkgs: ## Installs command line tools
 	brew cleanup --verbose
 	@echo "Installing mise tools"
 	mise install
+	$(MAKE) rexdiff
+
+.PHONY: rexdiff
+rexdiff: ## Install rexdiff and generate its local Rex toggle
+	@test ~/.config/rex -ef "$(CURDIR)/.config/rex" || { echo "Run make relink first"; exit 1; }
+	GOBIN="$(HOME)/.local/bin" mise exec -- go install github.com/rednafi/rexdiff/cmd/rexdiff@v0.5.3
+	"$(HOME)/.local/bin/rexdiff" install
+	rex config check >/dev/null
 
 KREW = mise exec -- kubectl krew
 .PHONY: krew
@@ -159,10 +163,6 @@ krew: ## Installs kubectl krew plugins
 	$(KREW) install ctx
 	$(KREW) install ns
 	$(KREW) install stern
-
-.PHONY: herdr-plugins
-herdr-plugins: ## Installs pinned herdr plugins
-	@$$PWD/script/herdr-plugins.sh
 
 .PHONY: superhuman
 superhuman:
@@ -222,7 +222,7 @@ mods-check: ## Validate and test Claude Code mods
 
 .PHONY: opencode-check
 opencode-check: ## Run opencode plugin checks
-	@for plugin in opencode/plugins/*.js opencode/cli-plugins/*.js; do node --check "$$plugin" || exit; done
+	@for plugin in opencode/plugins/*.js; do node --check "$$plugin" || exit; done
 	node --test opencode/test/*.test.js
 	node --test test/oc-playwright.test.js
 

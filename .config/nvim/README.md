@@ -12,7 +12,7 @@ downloads parsers. Large files skip Tree-sitter highlighting and folding.
 
 ## Navigation
 
-The leader is **Space**. Herdr owns **Ctrl+h/j/k/l**; use **Ctrl+w**, then
+The leader is **Space**. Rex owns **Ctrl+h/j/k/l**; use **Ctrl+w**, then
 **h/j/k/l** inside Neovim, including diff splits.
 
 | Key | Action |

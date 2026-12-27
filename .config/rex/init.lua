@@ -7,3 +7,5 @@ rex.bind([[ctrl+shift+\]], "pane.split.right")
 rex.bind("ctrl+-", "pane.split.down")
 
 rex.bind("ctrl+g", "pane.go_to")
+
+require("rexdiff")

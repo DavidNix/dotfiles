@@ -69,13 +69,10 @@ test('the private-server flag follows subcommands and precedes a literal --', ()
     assert.match(literal.stdout, /oc-arg-2=<--standalone>/);
 });
 
-test('Herdr panes use a private server even without the sandbox', () => {
+test('Unsandboxed launches share a server by default', () => {
     const shared = runOc(['--without-sandbox', 'probe']);
     assert.equal(shared.status, 0, shared.stderr);
     assert.match(shared.stdout, /oc-standalone=no/);
-    const herdr = runOc(['--without-sandbox', 'probe'], { HERDR_ENV: '1' });
-    assert.equal(herdr.status, 0, herdr.stderr);
-    assert.match(herdr.stdout, /oc-standalone=yes/);
 });
 
 test('--builder rejects a model without a provider', () => {

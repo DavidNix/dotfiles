@@ -25,7 +25,7 @@ OPTIONS:
     --server URL     Requires --without-sandbox (tools run on the selected server)
     --               Pass all remaining arguments to OpenCode
 
-Sandboxed launches, model overrides, and Herdr panes use a private server.
+Sandboxed launches and model overrides use a private server.
 
 EXAMPLES:
     oc
@@ -106,9 +106,8 @@ main() {
     opencode_bin=$(realpath "$opencode_bin")
     local -a opencode_args=()
     if [[ "$without_sandbox" == true ]]; then
-        # The shared service ignores this process's model overrides, and its
-        # plugins would report to whichever Herdr pane started it.
-        if [[ -n "${OC_ORCH:-}${OC_PRIMARY:-}${OC_SMALL:-}" || "${HERDR_ENV:-}" == 1 ]]; then
+        # The shared service ignores this process's model overrides.
+        if [[ -n "${OC_ORCH:-}${OC_PRIMARY:-}${OC_SMALL:-}" ]]; then
             standalone_args "$@"
             exec "$opencode_bin" "${opencode_args[@]}"
         fi
