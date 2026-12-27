@@ -15,3 +15,11 @@ trap 'rm -f "$tmp"' EXIT
 jq -e --slurpfile shared "$shared" '.permissions.allow += ($shared[0].permissions.allow - (.permissions.allow // []))' "$src" > "$tmp"
 mv "$tmp" "$target"
 ln -sf "$target" "$dest"
+
+mkdir -p ~/.gemini/config
+hooks=~/.gemini/config/hooks.json
+if [[ ! -e "$hooks" && ! -L "$hooks" ]]; then
+    ln -s "$PWD/antigravity/hooks.json" "$hooks"
+elif [[ ! "$hooks" -ef "$PWD/antigravity/hooks.json" ]]; then
+    echo "Keeping existing $hooks. Merge antigravity/hooks.json manually for Rex status." >&2
+fi
