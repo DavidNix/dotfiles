@@ -1,6 +1,6 @@
 #!/bin/zsh
 #MISE description="Create new symbolic links for dotfiles in this dir to your home dir."
-#MISE depends=["install-scripts", "relink-antigravity", "relink-codex-rules"]
+#MISE depends=["install-scripts", "relink-antigravity", "relink-codex-rules", "relink-mise"]
 set -euo pipefail
 
 echo "Generating links.."
@@ -9,13 +9,7 @@ git ls-files -z -- ':(top,glob).*' | while IFS= read -r -d "" file; do
     ln -sf "$PWD/$file" "$HOME/"
 done
 
-# Share tool versions without replacing machine-specific mise settings.
-mkdir -p ~/.config/mise/conf.d
-ln -sf "$PWD/mise.toml" ~/.config/mise/conf.d/dotfiles.toml
-if [[ -L ~/.tool-versions && $(readlink ~/.tool-versions) == "$PWD/.tool-versions" ]]; then
-    unlink ~/.tool-versions
-fi
-
+mkdir -p ~/.config
 rm -f ~/.config/ccstatusline
 # Link config subdirs/files
 for f in "$PWD"/.config/*; do

@@ -10,7 +10,9 @@ I prefer symlinks so I can make a change and then push updates.
 
 On a new Apple Silicon Mac, install the Command Line Tools if prompted by macOS, then run `make bootstrap` from the checkout. For a work Mac use `make bootstrap GIT_EMAIL=you@work.com`. Bootstrap installs Homebrew, mise and jq as needed, trusts this checkout and runs `mise run --skip-tools setup` to defer tool installation until after Homebrew packages. Full setup is a one-time operation. It links files into your home, installs packages, configures Git and changes ownership and permissions under `/opt`. Open a new login shell afterward.
 
-On a configured Mac, review the checkout and run `mise trust ./mise.toml` once if needed. Run `mise run relink` from the permanent checkout to migrate the old tool-version symlink. The new link at `~/.config/mise/conf.d/dotfiles.toml` shares the tools while leaving the main mise config alone. Task scripts stay in `mise-tasks/`.
+On a configured Mac, review the checkout and run `mise trust ./mise.toml` once if needed. Run `mise run relink-mise` from the permanent checkout to migrate the old tool-version symlink. The full `mise run relink` includes this step. The link at `~/.config/mise/conf.d/dotfiles.toml` shares the tools while leaving the main mise config alone. Task scripts stay in `mise-tasks/`.
+
+Run `mise install` from the repo to use the versions in `mise.lock`. To update one tool within its configured range, run `mise lock --bump node` (replace `node` with the tool name), then `mise install`. Review and commit lockfile changes alongside `mise.toml`. Keep the global lockfile separate so machine-specific packages stay local.
 
 Use `mise tasks` to list commands. Run `mise run pkgs` to refresh packages, `mise run vet` for all checks, `mise run bash-check bin/oc` for one Bash file or `mise run caffeinate 2` to keep the Mac awake for two hours.
 

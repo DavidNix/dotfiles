@@ -1,0 +1,12 @@
+#!/bin/zsh
+#MISE description="Link shared mise tools and retire the old dotfiles .tool-versions link"
+set -eu
+
+# Leave the machine's main config and global lockfile independent.
+dir=${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d
+mkdir -p "$dir"
+ln -sfn "$PWD/mise.toml" "$dir/dotfiles.toml"
+
+if [[ -L ~/.tool-versions && $(readlink ~/.tool-versions) == "$PWD/.tool-versions" ]]; then
+    unlink ~/.tool-versions
+fi
