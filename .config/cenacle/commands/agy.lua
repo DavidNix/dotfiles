@@ -12,7 +12,7 @@ local function git_permission()
       bytes[i] = dir:sub(i, i)
     end
   end
-  return ',"permissions":{"allow":["read_file(' .. table.concat(bytes) .. ')"]}'
+  return ',"permissions":{"allow":["read_file(.git)","read_file(' .. table.concat(bytes) .. ')"]}'
 end
 
 local function output(event)
@@ -70,11 +70,12 @@ return function(opts)
   local base = "agy" .. (opts.model and " --model {model}" or "")
     .. " --input-format stream-json --output-format stream-json"
   local plan = base .. " --mode plan --sandbox"
+  local settings = [[ --settings '{"toolPermission":"proceed-in-sandbox"]] .. git_permission() .. "}'"
   local command
   if mode == "plan" then
-    command = plan .. [[ --settings '{"toolPermission":"proceed-in-sandbox"]] .. git_permission() .. "}'"
+    command = plan .. settings
   else
-    command = base .. " --disable-slash-commands --mode " .. mode
+    command = base .. " --disable-slash-commands --mode " .. mode .. " --sandbox" .. settings
   end
   return {
     name = opts.name,
