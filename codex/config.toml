@@ -1,5 +1,5 @@
 # Shared Codex config for all machines.
-# `make relink` links this file to /etc/codex/config.toml, the system layer. Codex reads it but never writes to it.
+# `mise run relink` links this file to /etc/codex/config.toml, the system layer. Codex reads it but never writes to it.
 # Machine-specific settings (project trust, hooks, plugin paths) go in ~/.codex/config.toml, which overrides this file.
 # Codex does not expand ~ or $HOME, so keep absolute /Users/<name> paths out of this file.
 

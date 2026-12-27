@@ -1,0 +1,5 @@
+#!/bin/zsh
+#MISE description="Defaults is idempotent. Requires reboot. Not compatible with all macOS versions."
+set -eu
+
+exec ./script/macos-defaults.sh

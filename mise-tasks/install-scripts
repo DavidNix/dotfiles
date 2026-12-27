@@ -1,0 +1,14 @@
+#!/bin/zsh
+#MISE description="Symlink custom scripts to ~/.local/bin"
+set -eu
+
+echo "Symlinking scripts to ~/.local/bin..."
+mkdir -p ~/.local/bin
+rm -f ~/.local/bin/oc-sandbox
+rm -f ~/.local/bin/claude-sandbox
+for script in $PWD/bin/*; do
+    [ -f "$script" ] || continue
+    chmod +x "$script"
+    ln -sf "$script" ~/.local/bin/
+done
+echo "Scripts installed successfully"

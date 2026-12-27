@@ -1,0 +1,12 @@
+#!/bin/zsh
+#MISE description="Mimic a local PR from a branch into upstream"
+#MISE depends=["check-clean"]
+set -eu
+
+branch=$(git symbolic-ref --short HEAD)
+if [[ "$branch" == (main|master) ]]; then
+    echo "Error: You are on a protected branch."
+    exit 1
+fi
+git checkout master
+git merge --squash "$branch"

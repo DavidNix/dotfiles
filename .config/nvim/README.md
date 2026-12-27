@@ -1,6 +1,6 @@
 # Neovim for code review
 
-Requires Neovim 0.12+, Git, and the tools in the root `Brewfile`. Run `make pkgs`
+Requires Neovim 0.12+, Git, and the tools in the root `Brewfile`. Run `mise run pkgs`
 from the repository root to install them. Neovim installs seven plugins through
 its built-in `vim.pack` manager on first launch. Keep `nvim-pack-lock.json` tracked.
 

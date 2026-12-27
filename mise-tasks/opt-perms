@@ -1,0 +1,12 @@
+#!/bin/zsh
+#MISE description="Set ownership and permissions for /opt and remove legacy metarouter opt access"
+set -eu
+
+owner=${OPT_OWNER:-$(id -un)}
+group=${OPT_GROUP:-staff}
+echo "Making ${owner}:${group} the owner of /opt..."
+sudo chown -R "${owner}:${group}" /opt
+sudo chmod -R u+rwX,go-w /opt
+# Remove the old shared-access user from the legacy opt group if it exists.
+sudo dseditgroup -o read opt >/dev/null 2>&1 && sudo dseditgroup -o edit -d metarouter opt 2>/dev/null || true
+echo "/opt is now owned by ${owner}:${group}"

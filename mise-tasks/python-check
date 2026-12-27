@@ -1,0 +1,9 @@
+#!/bin/zsh
+#MISE description="Run Python lint, type, and syntax checks on scripts"
+set -eu
+
+files=(bin/book-ocr script/install-skills.py skills/skill-router/scripts/find.py test/skill-router-eval.py)
+uv sync --locked --group dev
+uv run ruff check "${files[@]}"
+uv run ty check "${files[@]}"
+uv run python -m py_compile "${files[@]}"

@@ -1,0 +1,7 @@
+# Also linked into ~/.config/mise/conf.d. Keep repository tasks in mise-tasks/.
+[tools]
+python = "prefix:3.14"
+go = "prefix:1.26"
+node = "prefix:25.1"
+rust = "prefix:1.97"
+kubectl = "latest"

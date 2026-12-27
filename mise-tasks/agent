@@ -1,0 +1,5 @@
+#!/bin/zsh
+#MISE description="Install Claude Code and setup skills/plugins"
+set -eu
+
+exec ./bin/agent-init

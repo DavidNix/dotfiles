@@ -1,0 +1,9 @@
+#!/bin/zsh
+#MISE description="Validate and test Claude Code mods"
+set -eu
+
+for mod in claude/mods/*/; do
+    claude plugin validate "$mod" >/dev/null
+    claude plugin test "$mod"
+done
+echo "mods-check passed"

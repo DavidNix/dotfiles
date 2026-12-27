@@ -1,0 +1,5 @@
+#!/bin/zsh
+#MISE description="Check if git state is clean"
+set -eu
+
+git diff-index --quiet HEAD -- || { echo "Error: Git is dirty."; exit 1; }

@@ -9,21 +9,23 @@ Personal dotfiles repository. Uses symlinks (not chezmoi) so edits in `~/` immed
 ## Commands
 
 ```bash
-make help      # Show all commands
-make relink    # Symlink dotfiles to ~/
-make setup     # Full new Mac setup (NOT idempotent)
-make setup GIT_EMAIL=you@work.com # Work Mac: global git email in ~/.gitconfig.local
-make defaults  # Apply macOS preferences (requires reboot)
-make pkgs      # Install Homebrew packages
-make vet       # Run all lint, type, and syntax checks
-make bash-check FILE=bin/script # Validate a bash script
+mise tasks         # Show all commands
+mise run relink    # Symlink dotfiles to ~/
+make bootstrap     # Full new Mac setup (NOT idempotent)
+make bootstrap GIT_EMAIL=you@work.com # Work Mac: global git email in ~/.gitconfig.local
+mise run defaults  # Apply macOS preferences (requires reboot)
+mise run pkgs      # Install Homebrew packages
+mise run vet       # Run all lint, type, and syntax checks
+mise run bash-check bin/script # Validate a bash script
 ```
 
 ## Key Files
 
 | File | Purpose |
 |------|---------|
-| `Makefile` | Installation, linking, macOS defaults |
+| `Makefile` | New Mac bootstrap |
+| `mise.toml` | Shared tool versions |
+| `mise-tasks/` | Installation, linking, checks and macOS defaults |
 | `Brewfile` | Homebrew packages |
 | `.zshrc` | Shell config (plugins, aliases, vi-mode) |
 | `.cursor/rules/` | Cursor editor rules |
@@ -37,15 +39,15 @@ Read these files directly for details.
 
 ## Workflow
 
-**Add dotfiles:** Add file to repo, run `make relink`, commit.
+**Add dotfiles:** Stage the file in Git, run `mise run relink`, commit.
 
-**Update packages:** Edit `Brewfile`, run `make pkgs`, commit.
+**Update packages:** Edit `Brewfile`, run `mise run pkgs`, commit.
 
 **Shell changes:** Edit `.zshrc`, reload with `source ~/.zshrc`.
 
-**Script changes:** After modifying any script, run `make vet`. For a single bash/zsh script, `make bash-check FILE=<file>` is available, but `make vet` is required before considering script work complete.
+**Script changes:** After modifying any script, run `mise run vet`. For a single Bash script, `mise run bash-check <file>` is available, but `mise run vet` is required before considering script work complete.
 
-**New scripts:** When adding a new script, add it to the appropriate script list in `Makefile` (`SHELL_SCRIPTS` or `PYTHON_SCRIPTS`) so `make vet` checks it.
+**New scripts:** When adding a new script, add it to the appropriate script list in `mise-tasks/shellcheck` or `mise-tasks/python-check` so `mise run vet` checks it.
 
 **Python dependencies:** Always pin Python package versions exactly in `pyproject.toml` and PEP 723 inline script metadata (use `==`, not `>=`) to reduce supply chain risk. Run `uv lock` after changing Python dependencies.
 

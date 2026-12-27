@@ -1,0 +1,42 @@
+#!/bin/zsh
+#MISE description="Create new symbolic links for dotfiles in this dir to your home dir."
+#MISE depends=["install-scripts", "relink-antigravity", "relink-codex-rules"]
+set -euo pipefail
+
+echo "Generating links.."
+# Only tracked root files belong in HOME. A worktree also has a .git file.
+git ls-files -z -- ':(top,glob).*' | while IFS= read -r -d "" file; do
+    ln -sf "$PWD/$file" "$HOME/"
+done
+
+# Share tool versions without replacing machine-specific mise settings.
+mkdir -p ~/.config/mise/conf.d
+ln -sf "$PWD/mise.toml" ~/.config/mise/conf.d/dotfiles.toml
+if [[ -L ~/.tool-versions && $(readlink ~/.tool-versions) == "$PWD/.tool-versions" ]]; then
+    unlink ~/.tool-versions
+fi
+
+rm -f ~/.config/ccstatusline
+# Link config subdirs/files
+for f in "$PWD"/.config/*; do
+    ln -sf "$f" ~/.config
+done
+# opencode (separate from .config/* to avoid conflicts)
+mkdir -p ~/.config/opencode
+if [ -L ~/.config/opencode/tui.jsonc ]; then rm ~/.config/opencode/tui.jsonc; fi
+ln -sf "$PWD"/opencode/* ~/.config/opencode
+# Codex: shared config goes in the system layer, which Codex reads but never writes.
+# ~/.codex/config.toml stays a real per-machine file that Codex owns.
+if [ -L ~/.codex/config.toml ]; then
+    echo "~/.codex/config.toml is a symlink. Replace it with a real file of machine-specific settings, then re-run."
+    echo "Recover old entries with: git show c125134:codex/config.toml"
+    exit 1
+fi
+sudo mkdir -p /etc/codex
+sudo ln -sf "$PWD"/codex/config.toml /etc/codex/config.toml
+# Claude Code
+mkdir -p ~/.claude/commands ~/.claude/output-styles
+ln -sf "$PWD"/claude/settings.json ~/.claude/settings.json
+ln -sf "$PWD"/claude/settings.local.json ~/.claude/settings.local.json
+ln -sf "$PWD"/claude/keybindings.json ~/.claude/keybindings.json
+ln -sf "$PWD"/claude/output-styles/* ~/.claude/output-styles/

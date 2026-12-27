@@ -1,0 +1,11 @@
+#!/bin/zsh
+#MISE description="Configure git. GIT_EMAIL overrides the global email in untracked ~/.gitconfig.local"
+set -eu
+
+if [ -n "${GIT_EMAIL:-}" ]; then
+    git config --file ~/.gitconfig.local user.email "${GIT_EMAIL:-}"
+    echo "Git email set to ${GIT_EMAIL:-} in ~/.gitconfig.local"
+fi
+# This repo is open source: always commit and push as the personal account
+git config user.email "$(git config --file .gitconfig user.email)"
+git remote set-url origin https://DavidNix@github.com/DavidNix/dotfiles.git
