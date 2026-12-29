@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/ondo/.docker/bin"
+# End of Docker Desktop section.
+
 source ~/.bash_completions
 
 # automatically add keys to ssh-agent

@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Go to",
+  "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 640, "height": 0.8 },
+  "palette": [{ "title": "Go to agent or space", "command": "mod.open", "args": { "name": "goto" }, "words": "agents spaces jump blocked done working idle" }]
+}

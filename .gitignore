@@ -19,3 +19,7 @@ skills-private/
 # Claude Code mods: the engine lays its API types (and a tsconfig) beside each mod it loads
 claude/mods/*/.claude-plugin/types/
 claude/mods/*/tsconfig.json
+
+# Herdr app mods: the app writes API types (and a jsconfig) into each mod folder
+.config/herdr-app/mods/*/gpui-kit.d.ts
+.config/herdr-app/mods/*/jsconfig.json

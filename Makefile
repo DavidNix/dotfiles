@@ -42,9 +42,14 @@ relink: install-scripts herdr-plugins ## Create new symbolic links for dotfiles 
 	@# herdr: symlink only config.toml (daemon owns the rest of ~/.config/herdr)
 	mkdir -p ~/.config/herdr
 	ln -sf $$PWD/.config/herdr/config.toml ~/.config/herdr/config.toml
-	@# Herdr app: symlink only the files we own (the app rewrites the rest of ~/.config/herdr-app)
-	mkdir -p ~/.config/herdr-app
-	ln -sf $$PWD/.config/herdr-app/* ~/.config/herdr-app/
+	@# Herdr app: symlink only the files and mods we own (the app rewrites the rest of ~/.config/herdr-app)
+	mkdir -p ~/.config/herdr-app/mods
+	for f in $$PWD/.config/herdr-app/*; do \
+		if [ -f "$$f" ]; then ln -sf "$$f" ~/.config/herdr-app/; fi; \
+	done
+	for d in $$PWD/.config/herdr-app/mods/*; do \
+		if [ -d "$$d" ]; then ln -sfn "$$d" ~/.config/herdr-app/mods/; fi; \
+	done
 	@# opencode (separate from .config/* to avoid conflicts)
 	mkdir -p ~/.config/opencode
 	@if [ -L ~/.config/opencode/tui.jsonc ]; then rm ~/.config/opencode/tui.jsonc; fi
