@@ -40,6 +40,7 @@ def lifecycle(work):
     special = fixture_skill(public, "grill-me", "Interview the author about a design.")
     fixture_skill(public, "git-land", "Land a branch.")
     fixture_skill(root / "skills-private", "team-notes", "Read local team notes.")
+    private = fixture_skill(root / "skills-private", "team-review", "Review team changes.") / "SKILL.md"
     archive = fixture_skill(root / "archive/skills", "glab", "GitLab commands.")
     shutil.copytree(ROOT / "skills/skill-router", public / "skill-router")
 
@@ -65,12 +66,19 @@ def lifecycle(work):
     active = store / "current"
     generation = active.resolve()
     assert {p.name for p in shared.iterdir()} == top | {"manual"}
-    assert {p.name for p in (active / "skills").iterdir()} == {"grill-me", "team-notes"}
+    assert {p.name for p in (active / "skills").iterdir()} == {"grill-me", "team-notes", "team-review"}
     assert all((directory / "git-land/SKILL.md").is_file() for directory in dirs)
     assert json.loads(lock.read_text())["skills"] == {"manual": legacy["manual"]}
     assert len(list((home / ".agents").glob("skill-router-backup-*/glab/SKILL.md"))) == 1
     sync()
     assert active.resolve() == generation
+
+    # A private skill can move out of routing without a public installer entry.
+    private.write_text(private.read_text().replace("description:", "metadata:\n  discovery: native\ndescription:"))
+    sync()
+    generation = active.resolve()
+    assert (shared / "team-review/SKILL.md").samefile(active / "top-level/team-review/SKILL.md")
+    assert {entry["name"] for entry in json.loads((active / "index.json").read_text())} == {"grill-me", "team-notes"}
 
     # Refresh, carry private content through a different checkout, and retire an old managed link.
     (root / "skills-private").rename(root / "absent-private")
@@ -79,6 +87,7 @@ def lifecycle(work):
     sync()
     assert (active / "skills/grill-me/reference.md").read_text() == "Updated instructions."
     assert (active / "skills/team-notes/SKILL.md").is_file()
+    assert (shared / "team-review/SKILL.md").is_file()
     assert not (shared / "git-land").is_symlink() and (active / "skills/git-land/SKILL.md").is_file()
     assert (store / "previous").resolve() == generation
 

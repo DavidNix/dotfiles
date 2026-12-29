@@ -174,10 +174,9 @@ def build(root, release, old, previous, sources=SOURCES, top=TOP_LEVEL):
         # A worktree can omit the gitignored source entirely.
         for name, entry in previous.items():
             if entry["source"] == "skills-private":
-                placement = "top-level" if name in top else "skills"
-                folder = release / placement / name
-                shutil.copytree(old / entry["placement"] / name, folder)
-                manifest[name] = {**entry, "placement": placement}
+                path = Path(entry["placement"]) / name
+                shutil.copytree(old / path, release / path)
+                manifest[name] = entry
     elif "skills-private" in selection and not any((root / "skills-private").glob("*/SKILL.md")):
         del selection["skills-private"]
 
@@ -185,14 +184,17 @@ def build(root, release, old, previous, sources=SOURCES, top=TOP_LEVEL):
         jobs = {src: pool.submit(fetch, src, names, Path(staging) / str(i), root)
                 for i, (src, names) in enumerate(selection.items())}
         for source, job in jobs.items():
-            for folder, _, lock in job.result():
+            for folder, front, lock in job.result():
                 name = folder.name
                 # Both marketing packs ship this ID. The old installer selected Corey's copy.
                 if (source, name) == ("DavidNix/nixpowers", "customer-research"):
                     continue
                 if name in manifest:
                     raise ValueError(f"Duplicate skill {name} from {source} and {manifest[name]['source']}")
-                placement = "top-level" if name in top else "skills"
+                # Private skills can opt into native discovery without publishing their names.
+                meta = front.get("metadata")
+                native = source == "skills-private" and isinstance(meta, dict) and meta.get("discovery") == "native"
+                placement = "top-level" if name in top or native else "skills"
                 folder.rename(release / placement / name)
                 manifest[name] = {"source": source, "placement": placement, "lock": lock}
     if top - manifest.keys():
@@ -373,7 +375,8 @@ def install(root, store, home, agent_dirs, lock_path, reset=False, sources=SOURC
                 point(store / "previous", old)
                 if older and older != old:
                     shutil.rmtree(older)
-            print(f"{len(top)} top-level skills, {len(manifest) - len(top)} routed. Catalog: {active / 'index.json'}")
+            native_count = sum(entry["placement"] == "top-level" for entry in manifest.values())
+            print(f"{native_count} top-level skills, {len(manifest) - native_count} routed. Catalog: {active / 'index.json'}")
         finally:
             if link_target(active) != release:
                 shutil.rmtree(release)
