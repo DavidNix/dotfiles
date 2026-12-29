@@ -11,8 +11,10 @@ done
 
 mkdir -p ~/.config
 rm -f ~/.config/ccstatusline
-# Link config subdirs/files
-for f in "$PWD"/.config/*; do
+# Skip untracked config files and directories left behind by branch switches.
+for f in "$PWD"/.config/*(N); do
+    tracked=$(git --literal-pathspecs ls-files -- "$f")
+    [[ -n "$tracked" ]] || continue
     ln -sf "$f" ~/.config
 done
 # opencode (separate from .config/* to avoid conflicts)
@@ -26,8 +28,11 @@ if [ -L ~/.codex/config.toml ]; then
     echo "Recover old entries with: git show c125134:codex/config.toml"
     exit 1
 fi
-sudo mkdir -p /etc/codex
-sudo ln -sf "$PWD"/codex/config.toml /etc/codex/config.toml
+config=/etc/codex/config.toml
+if [[ ! -L "$config" || $(readlink "$config") != "$PWD/codex/config.toml" ]]; then
+    sudo mkdir -p /etc/codex
+    sudo ln -sf "$PWD/codex/config.toml" "$config"
+fi
 # Claude Code
 mkdir -p ~/.claude/commands ~/.claude/output-styles
 ln -sf "$PWD"/claude/settings.json ~/.claude/settings.json
