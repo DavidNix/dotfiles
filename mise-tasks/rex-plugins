@@ -7,7 +7,7 @@ if [[ ! "$config" -ef "$PWD/.config/rex/init.lua" ]]; then
     echo "Expected $config to point to this checkout. Run mise run relink first." >&2
     exit 1
 fi
-command -v rex >/dev/null || { echo "Install Rex before its plugins." >&2; exit 1; }
+command -v rex >/dev/null || { echo "Rex CLI missing. Run brew install --cask --adopt rex-app." >&2; exit 1; }
 
 # Install sequentially because plugins can update the same Rex config.
 for installer in script/rex-plugins/*.sh; do

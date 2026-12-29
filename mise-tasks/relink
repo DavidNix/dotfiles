@@ -39,3 +39,16 @@ ln -sf "$PWD"/claude/settings.json ~/.claude/settings.json
 ln -sf "$PWD"/claude/settings.local.json ~/.claude/settings.local.json
 ln -sf "$PWD"/claude/keybindings.json ~/.claude/keybindings.json
 ln -sf "$PWD"/claude/output-styles/* ~/.claude/output-styles/
+
+# Rex's server can outlive the app and remember a missing init.lua.
+# On a fresh Mac, setup installs Rex and its plugins after relink.
+rex_config=${REX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua}
+path+=("/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS")
+if [[ "$rex_config" -ef "$PWD/.config/rex/init.lua" ]] && command -v rex >/dev/null; then
+    if [[ ! -f "${rex_config:h}/rexdiff_toggle.lua" ]] && mise which rexdiff >/dev/null 2>&1; then
+        # The rexdiff installer also reloads Rex.
+        mise run --skip-tools rex-plugins
+    elif rex --autostart=false server status >/dev/null 2>&1; then
+        rex --autostart=false config reload
+    fi
+fi

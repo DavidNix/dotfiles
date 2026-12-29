@@ -37,6 +37,10 @@ Requires Python 3.9+, Amazon Kindle, and [Cua Driver](https://cua.ai/docs/cua-dr
 
 ## Rex plugins
 
+If you downloaded Rex directly, run `brew install --cask --adopt rex-app` to let Homebrew manage the matching app and link the `rex` CLI.
+
+`mise run relink` reloads a running Rex server so it picks up the linked shortcuts. If the generated rexdiff toggle is missing and both tools are installed, relink runs the plugin installer to restore it.
+
 Run `mise run rex-plugins` from the linked checkout to install all configured Rex plugins. `mise run pkgs` includes this step. Installers run one at a time, stop on failure, and finish with `rex config check`.
 
 [rexdiff](https://github.com/rednafi/rexdiff) opens and closes the diff beside your agent with **Ctrl+;**. After changing its version in `mise.toml`, run `mise run rex-plugins` to refresh the executable path in Rex's generated toggle. Change the shortcut in `.config/rex/rexdiff.lua` and run `rex config reload`.
