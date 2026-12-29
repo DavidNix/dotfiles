@@ -101,6 +101,8 @@
 	defaultBranch = main
 [credential "https://dev.azure.com"]
 	useHttpPath = true
+[credential "https://github.com/DavidNix"]
+	username = DavidNix
 [http]
 	postBuffer = 524288000
 [safe]

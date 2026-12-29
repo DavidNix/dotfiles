@@ -1,7 +1,7 @@
 # Also linked into ~/.config/mise/conf.d. Keep repository tasks in mise-tasks/.
 [tools]
 python = "prefix:3.14"
-go = "prefix:1.26"
+go = "prefix:1.27"
 "go:github.com/rednafi/rexdiff/cmd/rexdiff" = "0.8.0"
 node = "prefix:25.1"
 rust = "prefix:1.97"
