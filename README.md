@@ -16,6 +16,12 @@ Run `mise install` from the repo to use the versions in `mise.lock`. To update o
 
 Use `mise tasks` to list commands. Run `mise run pkgs` to refresh packages, `mise run vet` for all checks, `mise run bash-check bin/oc` for one Bash file or `mise run caffeinate 2` to keep the Mac awake for two hours.
 
+## Cenacle
+
+Keep each Mac's roster and command modules in `~/.config/cenacle/`. The [example configuration](examples/cenacle/) lives outside `.config/` so `mise run relink` leaves the local roster alone.
+
+If `readlink ~/.config/cenacle` still points to this checkout's old `.config/cenacle` directory, remove that symlink first. Run `cenacle init` to start fresh or copy the example directory to `~/.config/cenacle` and adapt it. Run `cenacle validate` to check the result.
+
 ## book-ocr (macOS)
 
 Open a book in the Kindle reading view. Run from this repo, or use `mise run install-scripts` to put the command on your PATH.
