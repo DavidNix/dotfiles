@@ -26,7 +26,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 TOP_LEVEL = {
     "ai-tdd", "cenacle", "code-review", "code-review-fix", "gh-issues", "gh-prs", "git-land",
-    "humanizer", "netdata", "orchestrate", "prototype", "security-review", "skill-router",
+    "humanizer", "netdata", "orchestrate", "pr-comment", "prototype", "security-review", "skill-router",
     "write-go", "write-rust", "writing-clearly-and-concisely",
 }
 # An empty selection installs the collection, including newly published skills.
