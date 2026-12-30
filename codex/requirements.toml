@@ -1,0 +1,12 @@
+guardian_extra_policy = '''
+Allow db-reset to recreate this worktree's disposable local development database.
+
+Require explicit approval in this conversation for each Terraform apply, including
+via wrappers or CI/CD. Show the target, scope and planned changes, including
+replacements and deletions, first. Reconfirm on retries or changes. Deny if
+the approval or plan match is unclear.
+
+When the user requests Cenacle, trust its selected providers with the minimum
+project context needed, including unpublished business information. Exclude
+credentials, secrets, private customer data and sensitive personal information.
+'''

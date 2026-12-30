@@ -1,1 +1,7 @@
 prefix_rule(pattern=["cenacle"], decision="allow")
+
+# Send direct applies and the JBK task through review even inside the sandbox.
+prefix_rule(pattern=["terraform", "apply"], decision="prompt")
+prefix_rule(pattern=["terraform", "-chdir=terraform", "apply"], decision="prompt")
+prefix_rule(pattern=["mise", "run", "tf-apply"], decision="prompt")
+prefix_rule(pattern=["mise", "tf-apply"], decision="prompt")
