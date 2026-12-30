@@ -1,20 +1,15 @@
 #!/bin/zsh
 #MISE description="Link shared Codex rules while keeping local approvals private"
 set -eu
+source script/relink.zsh
 
 # Codex skips symlinked .rules files, so link the directory.
 dest=~/.codex/rules
 shared="$PWD/codex/rules"
 mkdir -p ~/.codex
-if [[ "$dest" -ef "$shared" ]]; then exit 0; fi
-if [[ -L "$dest" || ( -d "$dest" && -e "$dest.before-dotfiles" ) ]]; then
-    echo "Check $dest and $dest.before-dotfiles before relinking." >&2; exit 1
-fi
-if [[ -d "$dest" ]]; then
+if [[ -d "$dest" && ! -L "$dest" ]]; then
     for rule in "$dest"/*.rules(N.); do
-        target="$shared/${rule:t}"
-        if [[ -e "$target" ]]; then cmp "$rule" "$target"; else cp -p "$rule" "$target"; fi
+        [[ -e "$shared/${rule:t}" ]] || cp -p "$rule" "$shared/"
     done
-    mv "$dest" "$dest.before-dotfiles"
 fi
-ln -s "$shared" "$dest"
+relink_dotfile "$shared" "$dest"

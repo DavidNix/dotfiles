@@ -1,6 +1,7 @@
 #!/bin/zsh
 #MISE description="Merge shared allow rules and link Antigravity CLI settings"
 set -eu
+source script/relink.zsh
 
 # Keep trusted workspaces and other machine-specific settings out of Git.
 dest=~/.gemini/antigravity-cli/settings.json
@@ -12,14 +13,12 @@ src="$dest"
 [[ -f "$src" ]] || src="$shared"
 tmp=$(mktemp "$target.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
-jq -e --slurpfile shared "$shared" '.permissions.allow += ($shared[0].permissions.allow - (.permissions.allow // []))' "$src" > "$tmp"
+jq -Rse --slurpfile shared "$shared" '
+    try (fromjson | .permissions.allow += ($shared[0].permissions.allow - (.permissions.allow // [])))
+    catch $shared[0]
+' "$src" > "$tmp"
 mv "$tmp" "$target"
-ln -sf "$target" "$dest"
+relink_dotfile "$target" "$dest"
 
 mkdir -p ~/.gemini/config
-rules=~/.gemini/config/GEMINI.md
-if [[ ! -e "$rules" && ! -L "$rules" ]]; then
-    ln -s "$PWD/antigravity/GEMINI.md" "$rules"
-elif [[ ! "$rules" -ef "$PWD/antigravity/GEMINI.md" ]]; then
-    echo "Keeping existing $rules. Merge antigravity/GEMINI.md manually." >&2
-fi
+relink_dotfile "$PWD/antigravity/GEMINI.md" ~/.gemini/config/GEMINI.md

@@ -1,6 +1,7 @@
 #!/bin/zsh
 #MISE description="Symlink custom scripts to ~/.local/bin"
 set -eu
+source script/relink.zsh
 
 echo "Symlinking scripts to ~/.local/bin..."
 mkdir -p ~/.local/bin
@@ -9,6 +10,6 @@ rm -f ~/.local/bin/claude-sandbox
 for script in $PWD/bin/*; do
     [ -f "$script" ] || continue
     chmod +x "$script"
-    ln -sf "$script" ~/.local/bin/
+    relink_dotfile "$script" "$HOME/.local/bin/${script:t}"
 done
 echo "Scripts installed successfully"

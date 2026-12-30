@@ -13,6 +13,7 @@ files=(
     bin/zed-toggle-test-file
     script/agent-sandbox.sh
     script/macos-defaults.sh
+    script/relink.zsh
     script/rex-plugins/*.sh
     test/oc.test.sh
     tmux-init.sh
