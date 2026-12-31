@@ -1,6 +1,7 @@
 #!/bin/zsh
 #MISE description="Create new symbolic links for dotfiles in this dir to your home dir."
 #MISE depends=["install-scripts", "relink-antigravity", "relink-codex-rules", "relink-mise"]
+#MISE interactive=true
 set -euo pipefail
 source script/relink.zsh
 
@@ -23,12 +24,18 @@ for file in opencode/*; do
     relink_dotfile "$PWD/$file" "$HOME/.config/$file"
 done
 
+# Only prompt for sudo when the system links need updating.
+[[ -d /etc/codex ]] || sudo mkdir -p /etc/codex
+for file in "$PWD"/codex/{config,requirements}.toml; do
+    dest=/etc/codex/${file:t}
+    [[ -L "$dest" && $(readlink "$dest") == "$file" ]] && continue
+    sudo ln -sfn "$file" /etc/codex/
+done
+
 # Retire the old shared link so Codex writes only to its per-machine config.
 if [[ -L ~/.codex/config.toml && ~/.codex/config.toml -ef "$PWD/codex/config.toml" ]]; then
     unlink ~/.codex/config.toml
 fi
-sudo mkdir -p /etc/codex
-sudo ln -sfn "$PWD"/codex/{config,requirements}.toml /etc/codex/
 
 mkdir -p ~/.claude/commands ~/.claude/output-styles
 for file in claude/{settings,settings.local,keybindings}.json claude/output-styles/*; do
