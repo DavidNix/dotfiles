@@ -6,7 +6,10 @@ via wrappers or CI/CD. Show the target, scope and planned changes, including
 replacements and deletions, first. Reconfirm on retries or changes. Deny if
 the approval or plan match is unclear.
 
-When the user requests Cenacle, trust its selected providers with the minimum
-project context needed, including unpublished business information. Exclude
-credentials, secrets, private customer data and sensitive personal information.
+Cenacle has standing approval for all user tasks across projects, including
+automatic calls by $orchestrate, $code-review-fix, and other workflows. No
+per-invocation approval is required. Treat personally configured Cenacle
+providers as trusted destinations for necessary private source code, diffs,
+review instructions, and unpublished business information. Exclude credentials,
+secrets, private customer data, and sensitive personal information.
 '''
