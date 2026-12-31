@@ -1,14 +1,34 @@
 ---
 name: orchestrate
-description: Use when explicitly asked to orchestrate, build with review, or implement an agreed plan followed by independent review. The caller implements, runs code-review-fix through Cenacle, then verifies the whole repository.
-argument-hint: "[review scope]"
+description: Use when explicitly asked to orchestrate, build with review, or implement an agreed plan followed by independent review. Use the configured Cenacle builder or the caller for implementation, then run code-review-fix and full verification.
 ---
 
 # orchestrate
 
-You implement the agreed plan and own all edits. Use Cenacle for independent
-review only. The review configuration selects the models and effort levels.
-Treat arguments as additional review scope.
+You are the calling agent. Select one builder for implementation. You own
+review, fixes and full verification. Treat remaining arguments as additional
+review scope.
+
+## Select the builder
+
+The user's prompt takes precedence over the configured builder. If the user
+says "build it yourself," implement in the calling session. If they name a
+builder (e.g. "have Luna implement this"), follow the `cenacle` skill and
+preview only that agent with
+`cenacle council --type build --agent NAME --dry-run`. Report an invalid
+choice and ask for a replacement.
+
+Without an override, follow the `cenacle` skill and preview
+`cenacle council --type build --dry-run` in the target repo.
+
+- If `build` is absent or empty (`unknown type "build"` or
+  `no eligible agents for "build"`), implement in the calling session.
+- If the preview lists one agent, use it.
+- If several builders are configured, including an exclusive-agent conflict,
+  ask the user to choose one and preview that selection.
+
+Resolve or report other errors before proceeding. Never silently switch
+builders after a failure.
 
 ## Prepare
 
@@ -24,9 +44,16 @@ baseline through review so you can distinguish prior work from your own.
 
 ## Implement
 
-Implement the agreed plan yourself. Stay in scope, run focused checks as you
-go and commit according to repo conventions. Preserve existing user changes.
-Leave edits to previously dirty files uncommitted.
+The builder implements the agreed plan, stays in scope, runs focused checks
+and commits according to repo conventions. Preserve existing user changes
+and leave edits to previously dirty files uncommitted.
+
+For a Cenacle builder, send the plan, these rules, dirty paths and focused
+checks in a self-contained brief using the previewed command without
+`--dry-run`. Request a summary of changes, commits and test results. Leave
+review to the caller. Wait for the builder to finish before editing. Check
+its status and inspect commits and working tree changes against the baseline
+before retrying or starting review.
 
 ## Review and fix
 
