@@ -2,7 +2,7 @@
 [tools]
 python = "prefix:3.14"
 go = "prefix:1.27"
-"go:github.com/rednafi/rexdiff/cmd/rexdiff" = "0.8.0"
+"go:github.com/rednafi/rexdiff/cmd/rexdiff" = "0.12.0"
 node = "prefix:25.1"
 rust = "prefix:1.97"
 kubectl = "latest"
